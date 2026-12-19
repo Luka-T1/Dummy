@@ -37,6 +37,13 @@ namespace SajamKnjiga.Core.Models
         }
         public string[] ToCSV()
         {
+            // za listu zelja u fajl idu samo ISBN-ovi knjiga
+            List<string> isbnZelja = new List<string>();
+            foreach (Knjiga knjiga in ListaZelja)
+            {
+                isbnZelja.Add(knjiga.ISBN);
+            }
+
             string[] csvValues =
             {
                 Ime,
@@ -51,7 +58,8 @@ namespace SajamKnjiga.Core.Models
                 BrojClanskeKarte,
                 TrenutnaGodinaClanstva.ToString(),
                 Status.ToString(),
-                ProsecnaOcenaRecenzija.ToString(CultureInfo.InvariantCulture)
+                ProsecnaOcenaRecenzija.ToString(CultureInfo.InvariantCulture),
+                string.Join(",", isbnZelja)
             };
             return csvValues;
         }
@@ -68,6 +76,21 @@ namespace SajamKnjiga.Core.Models
             TrenutnaGodinaClanstva = int.Parse(values[10]);
             Status = (Status)Enum.Parse(typeof(Status), values[11]);
             ProsecnaOcenaRecenzija = double.Parse(values[12], CultureInfo.InvariantCulture);
+
+            // stari redovi nemaju kolonu za listu zelja
+            ListaZelja = new List<Knjiga>();
+            if (values.Length > 13)
+            {
+                foreach (string isbn in values[13].Split(','))
+                {
+                    if (isbn != "")
+                    {
+                        Knjiga knjiga = new Knjiga();
+                        knjiga.ISBN = isbn;
+                        ListaZelja.Add(knjiga);
+                    }
+                }
+            }
         }
         public override string ToString()
         {
