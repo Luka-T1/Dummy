@@ -55,7 +55,7 @@ namespace SajamKnjiga.WPF
             Povezivanje.Povezi(_posetilacDao, _autorDao, _knjigaDao, _izdavacDao, _kupovinaDao);
 
             _posetilacController = new PosetilacController(_posetilacDao);
-            _autorController = new AutorController(_autorDao);
+            _autorController = new AutorController(_autorDao, _knjigaDao, _izdavacDao);
             _knjigaController = new KnjigaController(_knjigaDao);
             _izdavacController = new IzdavacController(_izdavacDao);
             _posetilacController.Subscribe(this);
@@ -180,7 +180,10 @@ namespace SajamKnjiga.WPF
                 "Brisanje autora", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (odgovor == MessageBoxResult.Yes)
             {
-                _autorController.Delete(SelectedAutor.BrojLicneKarte);
+                if (_autorController.Delete(SelectedAutor.BrojLicneKarte) == null)
+                {
+                    MessageBox.Show(this, "Autor ne moze biti obrisan jer je jedini autor neke knjige.", "Brisanje autora");
+                }
             }
         }
 

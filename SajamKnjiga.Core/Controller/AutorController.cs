@@ -10,10 +10,14 @@ namespace SajamKnjiga.Core.Controller
     public class AutorController
     {
         private readonly AutorDAO _autori;
+        private readonly KnjigaDAO _knjige;
+        private readonly IzdavacDAO _izdavaci;
 
-        public AutorController(AutorDAO autori)
+        public AutorController(AutorDAO autori, KnjigaDAO knjige, IzdavacDAO izdavaci)
         {
             _autori = autori;
+            _knjige = knjige;
+            _izdavaci = izdavaci;
         }
 
         public List<Autor> GetAllAutori()
@@ -38,6 +42,37 @@ namespace SajamKnjiga.Core.Controller
 
         public Autor Delete(string brojLicneKarte)
         {
+            Autor autor = _autori.GetAutorByBrojLicneKarte(brojLicneKarte);
+            if (autor == null)
+            {
+                return null;
+            }
+
+            // knjiga mora imati bar jednog autora, pa se ne brise autor koji je jedini autor neke knjige
+            foreach (Knjiga knjiga in _knjige.GetAllKnjige())
+            {
+                if (knjiga.Autori.Count == 1 && knjiga.Autori.Contains(autor))
+                {
+                    return null;
+                }
+            }
+
+            // autor se prvo ukloni iz svih knjiga i izdavaca, da u fajlovima ne bi ostale reference na njega
+            foreach (Knjiga knjiga in _knjige.GetAllKnjige())
+            {
+                knjiga.Autori.Remove(autor);
+            }
+            foreach (Izdavac izdavac in _izdavaci.GetAllIzdavaci())
+            {
+                izdavac.Autori.Remove(autor);
+                if (izdavac.SefIzdavaca == autor)
+                {
+                    izdavac.SefIzdavaca = null;
+                }
+            }
+            _knjige.Save();
+            _izdavaci.Save();
+
             return _autori.RemoveAutor(brojLicneKarte);
         }
 
