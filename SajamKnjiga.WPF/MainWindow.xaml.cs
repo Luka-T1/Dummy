@@ -83,5 +83,62 @@ namespace SajamKnjiga.WPF
                 Knjige.Add(new KnjigaDTO(knjiga));
             }
         }
+
+        // File > New, Edit > Edit i Edit > Delete rade nad tabom koji je trenutno otvoren
+        // 0 - Posetioci, 1 - Autori, 2 - Knjige
+        private void New_Click(object sender, RoutedEventArgs e)
+        {
+            switch (MainTabControl.SelectedIndex)
+            {
+                default:
+                    break;
+            }
+        }
+
+        private void Edit_Click(object sender, RoutedEventArgs e)
+        {
+            switch (MainTabControl.SelectedIndex)
+            {
+                default:
+                    break;
+            }
+        }
+
+        private void Delete_Click(object sender, RoutedEventArgs e)
+        {
+            switch (MainTabControl.SelectedIndex)
+            {
+                default:
+                    break;
+            }
+        }
+
+        private void Save_Click(object sender, RoutedEventArgs e)
+        {
+        }
+
+        private void OpenPosetioci_Click(object sender, RoutedEventArgs e)
+        {
+        }
+
+        private void OpenKnjige_Click(object sender, RoutedEventArgs e)
+        {
+        }
+
+        private void OpenAutori_Click(object sender, RoutedEventArgs e)
+        {
+        }
+
+        private void OpenIzdavaci_Click(object sender, RoutedEventArgs e)
+        {
+        }
+
+        private void Close_Click(object sender, RoutedEventArgs e)
+        {
+        }
+
+        private void About_Click(object sender, RoutedEventArgs e)
+        {
+        }
     }
 }

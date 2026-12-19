@@ -15,6 +15,28 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
+        <Menu Grid.Row="0">
+            <MenuItem Header="_File">
+                <MenuItem Header="_New" Click="New_Click"/>
+                <MenuItem Header="_Save" Click="Save_Click"/>
+                <MenuItem Header="_Open">
+                    <MenuItem Header="_Posetioci" Click="OpenPosetioci_Click"/>
+                    <MenuItem Header="_Knjige" Click="OpenKnjige_Click"/>
+                    <MenuItem Header="_Autori" Click="OpenAutori_Click"/>
+                    <MenuItem Header="_Izdavaci" Click="OpenIzdavaci_Click"/>
+                </MenuItem>
+                <Separator/>
+                <MenuItem Header="_Close" Click="Close_Click"/>
+            </MenuItem>
+            <MenuItem Header="_Edit">
+                <MenuItem Header="_Edit" Click="Edit_Click"/>
+                <MenuItem Header="_Delete" Click="Delete_Click"/>
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="_About" Click="About_Click"/>
+            </MenuItem>
+        </Menu>
+
         <TabControl x:Name="MainTabControl" Grid.Row="2" Margin="5">
             <TabItem Header="Posetioci">
                 <DataGrid x:Name="PosetiociDataGrid"
