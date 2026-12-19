@@ -1,0 +1,24 @@
+<Window x:Class="SajamKnjiga.WPF.View.AboutWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:SajamKnjiga.WPF.View"
+        mc:Ignorable="d"
+        Title="About" Width="450" SizeToContent="Height"
+        ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+    <StackPanel Margin="15">
+        <TextBlock Text="Sajam knjiga" FontSize="18" FontWeight="Bold"/>
+        <TextBlock Text="Verzija 2.0" Margin="0,2,0,10"/>
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,10"
+                   Text="Informacioni sistem uprave sajma knjiga. Aplikacija je namenjena referentu sajma i omogucava evidenciju posetilaca, autora, knjiga, izdavaca i kupovina."/>
+
+        <TextBlock Text="Autori" FontWeight="Bold" Margin="0,0,0,4"/>
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,6"
+                   Text="Luka Tomasevic, RA44/2024 - student Fakulteta tehnickih nauka u Novom Sadu, smer Racunarstvo i automatika."/>
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,10"
+                   Text="Aleksandar Djuric, RA49/2024 - student Fakulteta tehnickih nauka u Novom Sadu, smer Racunarstvo i automatika."/>
+
+        <Button Content="Zatvori" IsCancel="True" IsDefault="True" HorizontalAlignment="Right" MinWidth="80"/>
+    </StackPanel>
+</Window>

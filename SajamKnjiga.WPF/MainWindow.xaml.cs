@@ -7,6 +7,7 @@ using SajamKnjiga.Core.Models;
 using SajamKnjiga.Core.Observer;
 using SajamKnjiga.Core.Utils;
 using SajamKnjiga.WPF.DTO;
+using SajamKnjiga.WPF.View;
 
 namespace SajamKnjiga.WPF
 {
@@ -149,6 +150,9 @@ namespace SajamKnjiga.WPF
 
         private void About_Click(object sender, RoutedEventArgs e)
         {
+            AboutWindow aboutWindow = new AboutWindow();
+            aboutWindow.Owner = this;
+            aboutWindow.ShowDialog();
         }
     }
 }
