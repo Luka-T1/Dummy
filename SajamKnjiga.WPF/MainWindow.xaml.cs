@@ -159,8 +159,28 @@ namespace SajamKnjiga.WPF
         {
             switch (MainTabControl.SelectedIndex)
             {
+                case 1:
+                    ObrisiAutora();
+                    break;
                 default:
                     break;
+            }
+        }
+
+        private void ObrisiAutora()
+        {
+            if (SelectedAutor == null)
+            {
+                MessageBox.Show(this, "Oznacite autora u tabeli.", "Brisanje autora");
+                return;
+            }
+
+            MessageBoxResult odgovor = MessageBox.Show(this,
+                $"Da li ste sigurni da zelite da obrisete autora {SelectedAutor.Ime} {SelectedAutor.Prezime}?",
+                "Brisanje autora", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (odgovor == MessageBoxResult.Yes)
+            {
+                _autorController.Delete(SelectedAutor.BrojLicneKarte);
             }
         }
 
