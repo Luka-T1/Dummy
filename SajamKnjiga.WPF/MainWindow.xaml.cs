@@ -133,9 +133,26 @@ namespace SajamKnjiga.WPF
         {
             switch (MainTabControl.SelectedIndex)
             {
+                case 1:
+                    IzmeniAutora();
+                    break;
                 default:
                     break;
             }
+        }
+
+        private void IzmeniAutora()
+        {
+            if (SelectedAutor == null)
+            {
+                MessageBox.Show(this, "Oznacite autora u tabeli.", "Izmena autora");
+                return;
+            }
+
+            Autor autor = _autorController.GetAutor(SelectedAutor.BrojLicneKarte);
+            EditAutor editAutor = new EditAutor(_autorController, autor);
+            editAutor.Owner = this;
+            editAutor.ShowDialog();
         }
 
         private void Delete_Click(object sender, RoutedEventArgs e)
