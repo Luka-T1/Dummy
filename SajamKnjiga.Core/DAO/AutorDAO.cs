@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SajamKnjiga.Core.Models;
+using SajamKnjiga.Core.Observer;
 using SajamKnjiga.Core.Utils;
 
 namespace SajamKnjiga.Core.DAO
@@ -10,11 +11,13 @@ namespace SajamKnjiga.Core.DAO
     {
         private readonly List<Autor> _autori;
         private readonly Storage<Autor> _storage;
+        public Subject AutorSubject;
 
         public AutorDAO()
         {
             _storage = new Storage<Autor>("autori.csv");
             _autori = _storage.Load();
+            AutorSubject = new Subject();
         }
 
         public List<Autor> GetAllAutori()
@@ -37,6 +40,7 @@ namespace SajamKnjiga.Core.DAO
 
             _autori.Add(autor);
             _storage.Save(_autori);
+            AutorSubject.NotifyObservers();
             return autor;
         }
 
@@ -56,6 +60,7 @@ namespace SajamKnjiga.Core.DAO
             stari.Email = autor.Email;
             stari.GodineIskustva = autor.GodineIskustva;
             _storage.Save(_autori);
+            AutorSubject.NotifyObservers();
             return stari;
         }
 
@@ -69,6 +74,7 @@ namespace SajamKnjiga.Core.DAO
 
             _autori.Remove(autor);
             _storage.Save(_autori);
+            AutorSubject.NotifyObservers();
             return autor;
         }
     }
