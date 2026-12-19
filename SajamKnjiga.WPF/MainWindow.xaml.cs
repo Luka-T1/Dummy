@@ -114,9 +114,19 @@ namespace SajamKnjiga.WPF
         {
             switch (MainTabControl.SelectedIndex)
             {
+                case 1:
+                    DodajAutora();
+                    break;
                 default:
                     break;
             }
+        }
+
+        private void DodajAutora()
+        {
+            AddAutor addAutor = new AddAutor(_autorController);
+            addAutor.Owner = this;
+            addAutor.ShowDialog();
         }
 
         private void Edit_Click(object sender, RoutedEventArgs e)
