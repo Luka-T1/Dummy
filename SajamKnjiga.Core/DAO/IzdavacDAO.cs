@@ -72,5 +72,12 @@ namespace SajamKnjiga.Core.DAO
             IzdavacSubject.NotifyObservers();
             return izdavac;
         }
+
+        // cuva trenutno stanje liste, koristi se kada se menjaju veze izmedju entiteta i za File > Save
+        public void Save()
+        {
+            _storage.Save(_izdavaci);
+            IzdavacSubject.NotifyObservers();
+        }
     }
 }

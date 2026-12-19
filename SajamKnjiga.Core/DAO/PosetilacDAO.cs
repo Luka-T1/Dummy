@@ -78,5 +78,12 @@ namespace SajamKnjiga.Core.DAO
             PosetilacSubject.NotifyObservers();
             return posetilac;
         }
+
+        // cuva trenutno stanje liste, koristi se kada se menjaju veze izmedju entiteta i za File > Save
+        public void Save()
+        {
+            _storage.Save(_posetioci);
+            PosetilacSubject.NotifyObservers();
+        }
     }
 }
