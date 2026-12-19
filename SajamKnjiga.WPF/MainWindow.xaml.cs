@@ -1,12 +1,14 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Windows;
+using System.Windows.Threading;
 using SajamKnjiga.Core.Controller;
 using SajamKnjiga.Core.DAO;
 using SajamKnjiga.Core.Models;
 using SajamKnjiga.Core.Observer;
 using SajamKnjiga.Core.Utils;
 using SajamKnjiga.WPF.DTO;
+using SajamKnjiga.WPF.View;
 
 namespace SajamKnjiga.WPF
 {
@@ -21,18 +23,26 @@ namespace SajamKnjiga.WPF
         private readonly IzdavacDAO _izdavacDao;
         private readonly KupovinaDAO _kupovinaDao;
 
+        public ObservableCollection<PosetilacDTO> Posetioci { get; set; }
+        public PosetilacDTO SelectedPosetilac { get; set; }
         public ObservableCollection<AutorDTO> Autori { get; set; }
         public AutorDTO SelectedAutor { get; set; }
         public ObservableCollection<KnjigaDTO> Knjige { get; set; }
         public KnjigaDTO SelectedKnjiga { get; set; }
 
+        private readonly PosetilacController _posetilacController;
         private readonly AutorController _autorController;
         private readonly KnjigaController _knjigaController;
+        private readonly IzdavacController _izdavacController;
+
+        // tajmer osvezava datum i vreme u status baru svake sekunde
+        private readonly DispatcherTimer _tajmer;
 
         public MainWindow()
         {
             InitializeComponent();
             DataContext = this;
+            Posetioci = new ObservableCollection<PosetilacDTO>();
             Autori = new ObservableCollection<AutorDTO>();
             Knjige = new ObservableCollection<KnjigaDTO>();
 
@@ -44,8 +54,11 @@ namespace SajamKnjiga.WPF
             _kupovinaDao = new KupovinaDAO();
             Povezivanje.Povezi(_posetilacDao, _autorDao, _knjigaDao, _izdavacDao, _kupovinaDao);
 
+            _posetilacController = new PosetilacController(_posetilacDao);
             _autorController = new AutorController(_autorDao);
             _knjigaController = new KnjigaController(_knjigaDao);
+            _izdavacController = new IzdavacController(_izdavacDao);
+            _posetilacController.Subscribe(this);
             _autorController.Subscribe(this);
             _knjigaController.Subscribe(this);
 
@@ -54,11 +67,34 @@ namespace SajamKnjiga.WPF
             Height = SystemParameters.PrimaryScreenHeight * 0.75;
 
             Update();
+
+            _tajmer = new DispatcherTimer();
+            _tajmer.Interval = TimeSpan.FromSeconds(1);
+            _tajmer.Tick += Tajmer_Tick;
+            _tajmer.Start();
+            OsveziDatumIVreme();
+        }
+
+        private void Tajmer_Tick(object sender, EventArgs e)
+        {
+            OsveziDatumIVreme();
+        }
+
+        private void OsveziDatumIVreme()
+        {
+            DatumTextBlock.Text = DateTime.Now.ToString("dd.MM.yyyy.");
+            VremeTextBlock.Text = DateTime.Now.ToString("HH:mm:ss");
         }
 
         // poziva se iz DAO sloja svaki put kada se podaci promene (Observer)
         public void Update()
         {
+            Posetioci.Clear();
+            foreach (Posetilac posetilac in _posetilacController.GetAllPosetioci())
+            {
+                Posetioci.Add(new PosetilacDTO(posetilac));
+            }
+
             Autori.Clear();
             foreach (Autor autor in _autorController.GetAllAutori())
             {
@@ -70,6 +106,79 @@ namespace SajamKnjiga.WPF
             {
                 Knjige.Add(new KnjigaDTO(knjiga));
             }
+        }
+
+        // File > New, Edit > Edit i Edit > Delete rade nad tabom koji je trenutno otvoren
+        // 0 - Posetioci, 1 - Autori, 2 - Knjige
+        private void New_Click(object sender, RoutedEventArgs e)
+        {
+            switch (MainTabControl.SelectedIndex)
+            {
+                default:
+                    break;
+            }
+        }
+
+        private void Edit_Click(object sender, RoutedEventArgs e)
+        {
+            switch (MainTabControl.SelectedIndex)
+            {
+                default:
+                    break;
+            }
+        }
+
+        private void Delete_Click(object sender, RoutedEventArgs e)
+        {
+            switch (MainTabControl.SelectedIndex)
+            {
+                default:
+                    break;
+            }
+        }
+
+        private void Save_Click(object sender, RoutedEventArgs e)
+        {
+            _posetilacDao.Save();
+            _autorDao.Save();
+            _knjigaDao.Save();
+            _izdavacDao.Save();
+            _kupovinaDao.Save();
+            MessageBox.Show(this, "Podaci su sacuvani.", "Save", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private void OpenPosetioci_Click(object sender, RoutedEventArgs e)
+        {
+            MainTabControl.SelectedIndex = 0;
+        }
+
+        private void OpenKnjige_Click(object sender, RoutedEventArgs e)
+        {
+            MainTabControl.SelectedIndex = 2;
+        }
+
+        private void OpenAutori_Click(object sender, RoutedEventArgs e)
+        {
+            MainTabControl.SelectedIndex = 1;
+        }
+
+        private void OpenIzdavaci_Click(object sender, RoutedEventArgs e)
+        {
+            IzdavaciWindow izdavaciWindow = new IzdavaciWindow(_izdavacController);
+            izdavaciWindow.Owner = this;
+            izdavaciWindow.ShowDialog();
+        }
+
+        private void Close_Click(object sender, RoutedEventArgs e)
+        {
+            Close();
+        }
+
+        private void About_Click(object sender, RoutedEventArgs e)
+        {
+            AboutWindow aboutWindow = new AboutWindow();
+            aboutWindow.Owner = this;
+            aboutWindow.ShowDialog();
         }
     }
 }

@@ -1,0 +1,283 @@
+using System;
+using System.ComponentModel;
+using SajamKnjiga.Core.Models;
+
+namespace SajamKnjiga.WPF.DTO
+{
+    // Po uzoru na VehicleDTO iz CRUDExample (vezbe 5 i 6)
+    public class PosetilacDTO : INotifyPropertyChanged
+    {
+        private string brojClanskeKarte;
+        public string BrojClanskeKarte
+        {
+            get
+            {
+                return brojClanskeKarte;
+            }
+            set
+            {
+                if (value != brojClanskeKarte)
+                {
+                    brojClanskeKarte = value;
+                    OnPropertyChanged("BrojClanskeKarte");
+                }
+            }
+        }
+
+        private string ime;
+        public string Ime
+        {
+            get
+            {
+                return ime;
+            }
+            set
+            {
+                if (value != ime)
+                {
+                    ime = value;
+                    OnPropertyChanged("Ime");
+                }
+            }
+        }
+
+        private string prezime;
+        public string Prezime
+        {
+            get
+            {
+                return prezime;
+            }
+            set
+            {
+                if (value != prezime)
+                {
+                    prezime = value;
+                    OnPropertyChanged("Prezime");
+                }
+            }
+        }
+
+        private DateTime datumRodjenja;
+        public DateTime DatumRodjenja
+        {
+            get
+            {
+                return datumRodjenja;
+            }
+            set
+            {
+                if (value != datumRodjenja)
+                {
+                    datumRodjenja = value;
+                    OnPropertyChanged("DatumRodjenja");
+                }
+            }
+        }
+
+        private string ulica;
+        public string Ulica
+        {
+            get
+            {
+                return ulica;
+            }
+            set
+            {
+                if (value != ulica)
+                {
+                    ulica = value;
+                    OnPropertyChanged("Ulica");
+                }
+            }
+        }
+
+        private string broj;
+        public string Broj
+        {
+            get
+            {
+                return broj;
+            }
+            set
+            {
+                if (value != broj)
+                {
+                    broj = value;
+                    OnPropertyChanged("Broj");
+                }
+            }
+        }
+
+        private string grad;
+        public string Grad
+        {
+            get
+            {
+                return grad;
+            }
+            set
+            {
+                if (value != grad)
+                {
+                    grad = value;
+                    OnPropertyChanged("Grad");
+                }
+            }
+        }
+
+        private string drzava;
+        public string Drzava
+        {
+            get
+            {
+                return drzava;
+            }
+            set
+            {
+                if (value != drzava)
+                {
+                    drzava = value;
+                    OnPropertyChanged("Drzava");
+                }
+            }
+        }
+
+        private string kontaktTelefon;
+        public string KontaktTelefon
+        {
+            get
+            {
+                return kontaktTelefon;
+            }
+            set
+            {
+                if (value != kontaktTelefon)
+                {
+                    kontaktTelefon = value;
+                    OnPropertyChanged("KontaktTelefon");
+                }
+            }
+        }
+
+        private string email;
+        public string Email
+        {
+            get
+            {
+                return email;
+            }
+            set
+            {
+                if (value != email)
+                {
+                    email = value;
+                    OnPropertyChanged("Email");
+                }
+            }
+        }
+
+        private int trenutnaGodinaClanstva;
+        public int TrenutnaGodinaClanstva
+        {
+            get
+            {
+                return trenutnaGodinaClanstva;
+            }
+            set
+            {
+                if (value != trenutnaGodinaClanstva)
+                {
+                    trenutnaGodinaClanstva = value;
+                    OnPropertyChanged("TrenutnaGodinaClanstva");
+                }
+            }
+        }
+
+        private Status status;
+        public Status Status
+        {
+            get
+            {
+                return status;
+            }
+            set
+            {
+                if (value != status)
+                {
+                    status = value;
+                    OnPropertyChanged("Status");
+                }
+            }
+        }
+
+        public double ProsecnaOcenaRecenzija { get; set; }
+
+        // adresa se u tabeli prikazuje kao jedan tekst
+        public string AdresaPrikaz
+        {
+            get
+            {
+                return $"{Ulica} {Broj}, {Grad}, {Drzava}";
+            }
+        }
+
+        public string StatusPrikaz
+        {
+            get
+            {
+                return Status == Status.V ? "VIP" : "Redovan";
+            }
+        }
+
+        public PosetilacDTO()
+        {
+            datumRodjenja = DateTime.Today.AddYears(-20);
+            trenutnaGodinaClanstva = 1;
+            status = Status.R;
+        }
+
+        public PosetilacDTO(Posetilac posetilac)
+        {
+            brojClanskeKarte = posetilac.BrojClanskeKarte;
+            ime = posetilac.Ime;
+            prezime = posetilac.Prezime;
+            datumRodjenja = posetilac.DatumRodjenja;
+            ulica = posetilac.Adresa.Ulica;
+            broj = posetilac.Adresa.Broj;
+            grad = posetilac.Adresa.Grad;
+            drzava = posetilac.Adresa.Drzava;
+            kontaktTelefon = posetilac.KontaktTelefon;
+            email = posetilac.Email;
+            trenutnaGodinaClanstva = posetilac.TrenutnaGodinaClanstva;
+            status = posetilac.Status;
+            ProsecnaOcenaRecenzija = posetilac.ProsecnaOcenaRecenzija;
+        }
+
+        public Posetilac ToPosetilac()
+        {
+            Posetilac posetilac = new Posetilac();
+            posetilac.BrojClanskeKarte = brojClanskeKarte;
+            posetilac.Ime = ime;
+            posetilac.Prezime = prezime;
+            posetilac.DatumRodjenja = datumRodjenja;
+            posetilac.Adresa = new Adresa(ulica, broj, grad, drzava);
+            posetilac.KontaktTelefon = kontaktTelefon;
+            posetilac.Email = email;
+            posetilac.TrenutnaGodinaClanstva = trenutnaGodinaClanstva;
+            posetilac.Status = status;
+            posetilac.ProsecnaOcenaRecenzija = ProsecnaOcenaRecenzija;
+            return posetilac;
+        }
+
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        protected virtual void OnPropertyChanged(string name)
+        {
+            if (PropertyChanged != null)
+            {
+                PropertyChanged(this, new PropertyChangedEventArgs(name));
+            }
+        }
+    }
+}

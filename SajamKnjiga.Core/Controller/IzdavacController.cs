@@ -30,5 +30,10 @@ namespace SajamKnjiga.Core.Controller
         {
             _izdavaci.IzdavacSubject.Subscribe(observer);
         }
+
+        public void Unsubscribe(IObserver observer)
+        {
+            _izdavaci.IzdavacSubject.Unsubscribe(observer);
+        }
     }
 }
