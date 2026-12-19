@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Data;
+using System.Windows.Input;
 using System.Windows.Threading;
 using SajamKnjiga.Core.Controller;
 using SajamKnjiga.Core.DAO;
@@ -208,6 +209,15 @@ namespace SajamKnjiga.WPF
                     PostaviFilter(Knjige, o => tekst == "" || SadrziTekst(((KnjigaDTO)o).ISBN, tekst)
                         || SadrziTekst(((KnjigaDTO)o).Naziv, tekst));
                     break;
+            }
+        }
+
+        // Enter u polju za pretragu radi isto sto i dugme za pretragu
+        private void PretragaTextBox_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                Search_Click(sender, e);
             }
         }
 
