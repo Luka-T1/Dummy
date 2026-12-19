@@ -32,6 +32,7 @@ namespace SajamKnjiga.WPF
         private readonly PosetilacController _posetilacController;
         private readonly AutorController _autorController;
         private readonly KnjigaController _knjigaController;
+        private readonly IzdavacController _izdavacController;
 
         public MainWindow()
         {
@@ -52,6 +53,7 @@ namespace SajamKnjiga.WPF
             _posetilacController = new PosetilacController(_posetilacDao);
             _autorController = new AutorController(_autorDao);
             _knjigaController = new KnjigaController(_knjigaDao);
+            _izdavacController = new IzdavacController(_izdavacDao);
             _posetilacController.Subscribe(this);
             _autorController.Subscribe(this);
             _knjigaController.Subscribe(this);
@@ -141,6 +143,9 @@ namespace SajamKnjiga.WPF
 
         private void OpenIzdavaci_Click(object sender, RoutedEventArgs e)
         {
+            IzdavaciWindow izdavaciWindow = new IzdavaciWindow(_izdavacController);
+            izdavaciWindow.Owner = this;
+            izdavaciWindow.ShowDialog();
         }
 
         private void Close_Click(object sender, RoutedEventArgs e)
