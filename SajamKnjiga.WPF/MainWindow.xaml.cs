@@ -115,6 +115,12 @@ namespace SajamKnjiga.WPF
 
         private void Save_Click(object sender, RoutedEventArgs e)
         {
+            _posetilacDao.Save();
+            _autorDao.Save();
+            _knjigaDao.Save();
+            _izdavacDao.Save();
+            _kupovinaDao.Save();
+            MessageBox.Show(this, "Podaci su sacuvani.", "Save", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void OpenPosetioci_Click(object sender, RoutedEventArgs e)
