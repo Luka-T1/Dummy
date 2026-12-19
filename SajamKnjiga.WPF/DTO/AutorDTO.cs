@@ -249,6 +249,22 @@ namespace SajamKnjiga.WPF.DTO
             }
         }
 
+        private readonly string[] _validatedProperties = { "BrojLicneKarte", "Ime", "Prezime", "DatumRodjenja", "Ulica", "Broj", "Grad", "Drzava", "Telefon", "Email", "GodineIskustva" };
+
+        public bool IsValid
+        {
+            get
+            {
+                foreach (string property in _validatedProperties)
+                {
+                    if (this[property] != null)
+                        return false;
+                }
+
+                return true;
+            }
+        }
+
         public AutorDTO()
         {
             datumRodjenja = DateTime.Today.AddYears(-30);
@@ -290,6 +306,8 @@ namespace SajamKnjiga.WPF.DTO
             if (PropertyChanged != null)
             {
                 PropertyChanged(this, new PropertyChangedEventArgs(name));
+                // posle svake promene osvezava se i IsValid, da bi dugme Potvrdi znalo da li sme da bude aktivno
+                PropertyChanged(this, new PropertyChangedEventArgs("IsValid"));
             }
         }
     }
