@@ -23,6 +23,8 @@ namespace SajamKnjiga.WPF
 
         public ObservableCollection<AutorDTO> Autori { get; set; }
         public AutorDTO SelectedAutor { get; set; }
+        public ObservableCollection<KnjigaDTO> Knjige { get; set; }
+        public KnjigaDTO SelectedKnjiga { get; set; }
 
         private readonly AutorController _autorController;
         private readonly KnjigaController _knjigaController;
@@ -32,6 +34,7 @@ namespace SajamKnjiga.WPF
             InitializeComponent();
             DataContext = this;
             Autori = new ObservableCollection<AutorDTO>();
+            Knjige = new ObservableCollection<KnjigaDTO>();
 
             // isto kao u konzoli: DAO objekti se prave jednom, pa se entiteti povezu
             _posetilacDao = new PosetilacDAO();
@@ -60,6 +63,12 @@ namespace SajamKnjiga.WPF
             foreach (Autor autor in _autorController.GetAllAutori())
             {
                 Autori.Add(new AutorDTO(autor));
+            }
+
+            Knjige.Clear();
+            foreach (Knjiga knjiga in _knjigaController.GetAllKnjige())
+            {
+                Knjige.Add(new KnjigaDTO(knjiga));
             }
         }
     }

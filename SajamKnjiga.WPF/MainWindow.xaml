@@ -33,6 +33,18 @@
                 </DataGrid>
             </TabItem>
             <TabItem Header="Knjige">
+                <DataGrid x:Name="KnjigeDataGrid"
+                          ItemsSource="{Binding Knjige, UpdateSourceTrigger=PropertyChanged}"
+                          SelectedItem="{Binding SelectedKnjiga, UpdateSourceTrigger=PropertyChanged}"
+                          AutoGenerateColumns="False" SelectionMode="Single" IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="ISBN" Binding="{Binding ISBN}" Width="*"/>
+                        <DataGridTextColumn Header="Naziv" Binding="{Binding Naziv}" Width="2*"/>
+                        <DataGridTextColumn Header="Cena" Binding="{Binding Cena, StringFormat=F2}" Width="*"/>
+                        <DataGridTextColumn Header="Godina izdanja" Binding="{Binding GodinaIzdanja}" Width="*"/>
+                        <DataGridTextColumn Header="Zanr" Binding="{Binding Zanr}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
             </TabItem>
         </TabControl>
     </Grid>
