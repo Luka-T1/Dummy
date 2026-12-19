@@ -119,14 +119,17 @@ namespace SajamKnjiga.WPF
 
         private void OpenPosetioci_Click(object sender, RoutedEventArgs e)
         {
+            MainTabControl.SelectedIndex = 0;
         }
 
         private void OpenKnjige_Click(object sender, RoutedEventArgs e)
         {
+            MainTabControl.SelectedIndex = 2;
         }
 
         private void OpenAutori_Click(object sender, RoutedEventArgs e)
         {
+            MainTabControl.SelectedIndex = 1;
         }
 
         private void OpenIzdavaci_Click(object sender, RoutedEventArgs e)
@@ -135,6 +138,7 @@ namespace SajamKnjiga.WPF
 
         private void Close_Click(object sender, RoutedEventArgs e)
         {
+            Close();
         }
 
         private void About_Click(object sender, RoutedEventArgs e)
