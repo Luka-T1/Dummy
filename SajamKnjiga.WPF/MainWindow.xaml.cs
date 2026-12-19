@@ -1,6 +1,8 @@
 using System;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Windows;
+using System.Windows.Data;
 using System.Windows.Threading;
 using SajamKnjiga.Core.Controller;
 using SajamKnjiga.Core.DAO;
@@ -185,6 +187,40 @@ namespace SajamKnjiga.WPF
                     MessageBox.Show(this, "Autor ne moze biti obrisan jer je jedini autor neke knjige.", "Brisanje autora");
                 }
             }
+        }
+
+        // pretraga ne menja podatke, samo filtrira prikaz tabele na otvorenom tabu
+        private void Search_Click(object sender, RoutedEventArgs e)
+        {
+            string tekst = PretragaTextBox.Text.Trim();
+
+            switch (MainTabControl.SelectedIndex)
+            {
+                case 0:
+                    PostaviFilter(Posetioci, o => tekst == "" || SadrziTekst(((PosetilacDTO)o).BrojClanskeKarte, tekst)
+                        || SadrziTekst(((PosetilacDTO)o).Ime, tekst) || SadrziTekst(((PosetilacDTO)o).Prezime, tekst));
+                    break;
+                case 1:
+                    PostaviFilter(Autori, o => tekst == "" || SadrziTekst(((AutorDTO)o).Ime, tekst)
+                        || SadrziTekst(((AutorDTO)o).Prezime, tekst));
+                    break;
+                case 2:
+                    PostaviFilter(Knjige, o => tekst == "" || SadrziTekst(((KnjigaDTO)o).ISBN, tekst)
+                        || SadrziTekst(((KnjigaDTO)o).Naziv, tekst));
+                    break;
+            }
+        }
+
+        private void PostaviFilter(object kolekcija, Predicate<object> filter)
+        {
+            ICollectionView prikaz = CollectionViewSource.GetDefaultView(kolekcija);
+            prikaz.Filter = filter;
+        }
+
+        // pretraga ne razlikuje velika i mala slova
+        private bool SadrziTekst(string vrednost, string tekst)
+        {
+            return vrednost != null && vrednost.Contains(tekst, StringComparison.OrdinalIgnoreCase);
         }
 
         private void Save_Click(object sender, RoutedEventArgs e)
