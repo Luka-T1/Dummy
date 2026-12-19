@@ -1,9 +1,12 @@
 using System;
+using System.Collections.ObjectModel;
 using System.Windows;
 using SajamKnjiga.Core.Controller;
 using SajamKnjiga.Core.DAO;
+using SajamKnjiga.Core.Models;
 using SajamKnjiga.Core.Observer;
 using SajamKnjiga.Core.Utils;
+using SajamKnjiga.WPF.DTO;
 
 namespace SajamKnjiga.WPF
 {
@@ -18,6 +21,9 @@ namespace SajamKnjiga.WPF
         private readonly IzdavacDAO _izdavacDao;
         private readonly KupovinaDAO _kupovinaDao;
 
+        public ObservableCollection<AutorDTO> Autori { get; set; }
+        public AutorDTO SelectedAutor { get; set; }
+
         private readonly AutorController _autorController;
         private readonly KnjigaController _knjigaController;
 
@@ -25,6 +31,7 @@ namespace SajamKnjiga.WPF
         {
             InitializeComponent();
             DataContext = this;
+            Autori = new ObservableCollection<AutorDTO>();
 
             // isto kao u konzoli: DAO objekti se prave jednom, pa se entiteti povezu
             _posetilacDao = new PosetilacDAO();
@@ -49,6 +56,11 @@ namespace SajamKnjiga.WPF
         // poziva se iz DAO sloja svaki put kada se podaci promene (Observer)
         public void Update()
         {
+            Autori.Clear();
+            foreach (Autor autor in _autorController.GetAllAutori())
+            {
+                Autori.Add(new AutorDTO(autor));
+            }
         }
     }
 }

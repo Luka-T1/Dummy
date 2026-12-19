@@ -19,6 +19,18 @@
             <TabItem Header="Posetioci">
             </TabItem>
             <TabItem Header="Autori">
+                <DataGrid x:Name="AutoriDataGrid"
+                          ItemsSource="{Binding Autori, UpdateSourceTrigger=PropertyChanged}"
+                          SelectedItem="{Binding SelectedAutor, UpdateSourceTrigger=PropertyChanged}"
+                          AutoGenerateColumns="False" SelectionMode="Single" IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Ime" Binding="{Binding Ime}" Width="*"/>
+                        <DataGridTextColumn Header="Prezime" Binding="{Binding Prezime}" Width="*"/>
+                        <DataGridTextColumn Header="Broj licne karte" Binding="{Binding BrojLicneKarte}" Width="*"/>
+                        <DataGridTextColumn Header="Datum rodjenja" Binding="{Binding DatumRodjenja, StringFormat=dd.MM.yyyy.}" Width="*"/>
+                        <DataGridTextColumn Header="E-mail" Binding="{Binding Email}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
             </TabItem>
             <TabItem Header="Knjige">
             </TabItem>
