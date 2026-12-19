@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SajamKnjiga.Core.Models;
+using SajamKnjiga.Core.Observer;
 using SajamKnjiga.Core.Utils;
 
 namespace SajamKnjiga.Core.DAO
@@ -10,11 +11,13 @@ namespace SajamKnjiga.Core.DAO
     {
         private readonly List<Posetilac> _posetioci;
         private readonly Storage<Posetilac> _storage;
+        public Subject PosetilacSubject;
 
         public PosetilacDAO()
         {
             _storage = new Storage<Posetilac>("posetioci.csv");
             _posetioci = _storage.Load();
+            PosetilacSubject = new Subject();
         }
 
         public List<Posetilac> GetAllPosetioci()
@@ -27,7 +30,7 @@ namespace SajamKnjiga.Core.DAO
             return _posetioci.Find(x => x.BrojClanskeKarte == brojKarte);
         }
 
-         public Posetilac AddPosetilac(Posetilac posetilac)
+        public Posetilac AddPosetilac(Posetilac posetilac)
         {
             // isti kljuc ne sme da postoji dva puta
             if (GetPosetilacByBrojClanskeKarte(posetilac.BrojClanskeKarte) != null)
@@ -37,6 +40,7 @@ namespace SajamKnjiga.Core.DAO
 
             _posetioci.Add(posetilac);
             _storage.Save(_posetioci);
+            PosetilacSubject.NotifyObservers();
             return posetilac;
         }
 
@@ -57,6 +61,7 @@ namespace SajamKnjiga.Core.DAO
             stari.TrenutnaGodinaClanstva = posetilac.TrenutnaGodinaClanstva;
             stari.Status = posetilac.Status;
             _storage.Save(_posetioci);
+            PosetilacSubject.NotifyObservers();
             return stari;
         }
 
@@ -70,7 +75,15 @@ namespace SajamKnjiga.Core.DAO
 
             _posetioci.Remove(posetilac);
             _storage.Save(_posetioci);
+            PosetilacSubject.NotifyObservers();
             return posetilac;
+        }
+
+        // cuva trenutno stanje liste, koristi se kada se menjaju veze izmedju entiteta i za File > Save
+        public void Save()
+        {
+            _storage.Save(_posetioci);
+            PosetilacSubject.NotifyObservers();
         }
     }
 }

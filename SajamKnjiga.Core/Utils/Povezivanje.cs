@@ -51,6 +51,21 @@ namespace SajamKnjiga.Core.Utils
                 }
             }
 
+            foreach (Posetilac posetilac in posetilacDao.GetAllPosetioci())
+            {
+                List<Knjiga> zelje = new List<Knjiga>();
+                foreach (Knjiga k in posetilac.ListaZelja)
+                {
+                    Knjiga knjiga = knjigaDao.GetKnjigaByISBN(k.ISBN);
+                    if (knjiga != null)
+                    {
+                        zelje.Add(knjiga);
+                        knjiga.PosetiociZelja.Add(posetilac);
+                    }
+                }
+                posetilac.ListaZelja = zelje;
+            }
+
             foreach (Kupovina kupovina in kupovinaDao.GetAllKupovine())
             {
                 Posetilac posetilac = posetilacDao.GetPosetilacByBrojClanskeKarte(kupovina.Posetilac.BrojClanskeKarte);
