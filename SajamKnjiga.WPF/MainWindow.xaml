@@ -7,6 +7,21 @@
         mc:Ignorable="d"
         Title="Sajam knjiga" WindowStartupLocation="CenterScreen">
     <Grid>
+        <Grid.RowDefinitions>
+            <!-- red 0: meni, red 1: toolbar, red 2: tabovi, red 3: status bar -->
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
 
+        <TabControl x:Name="MainTabControl" Grid.Row="2" Margin="5">
+            <TabItem Header="Posetioci">
+            </TabItem>
+            <TabItem Header="Autori">
+            </TabItem>
+            <TabItem Header="Knjige">
+            </TabItem>
+        </TabControl>
     </Grid>
 </Window>
