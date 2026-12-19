@@ -5,7 +5,7 @@ using SajamKnjiga.Core.Models;
 namespace SajamKnjiga.WPF.DTO
 {
     // Po uzoru na VehicleDTO iz CRUDExample (vezbe 5 i 6)
-    public class AutorDTO : INotifyPropertyChanged
+    public class AutorDTO : INotifyPropertyChanged, IDataErrorInfo
     {
         private string brojLicneKarte;
         public string BrojLicneKarte
@@ -200,6 +200,35 @@ namespace SajamKnjiga.WPF.DTO
             get
             {
                 return $"{Ulica} {Broj}, {Grad}, {Drzava}";
+            }
+        }
+
+        // Prilagodjeno iz: ValidationExample, VehicleDTO.cs (vezbe 8)
+        public string Error => null;
+
+        public string this[string columnName]
+        {
+            get
+            {
+                if (columnName == "BrojLicneKarte" && string.IsNullOrWhiteSpace(BrojLicneKarte))
+                    return "Broj licne karte je obavezan";
+                if (columnName == "Ime" && string.IsNullOrWhiteSpace(Ime))
+                    return "Ime je obavezno";
+                if (columnName == "Prezime" && string.IsNullOrWhiteSpace(Prezime))
+                    return "Prezime je obavezno";
+                if (columnName == "Ulica" && string.IsNullOrWhiteSpace(Ulica))
+                    return "Ulica je obavezna";
+                if (columnName == "Broj" && string.IsNullOrWhiteSpace(Broj))
+                    return "Broj je obavezan";
+                if (columnName == "Grad" && string.IsNullOrWhiteSpace(Grad))
+                    return "Grad je obavezan";
+                if (columnName == "Drzava" && string.IsNullOrWhiteSpace(Drzava))
+                    return "Drzava je obavezna";
+                if (columnName == "Telefon" && string.IsNullOrWhiteSpace(Telefon))
+                    return "Telefon je obavezan";
+                if (columnName == "Email" && string.IsNullOrWhiteSpace(Email))
+                    return "E-mail je obavezan";
+                return null;
             }
         }
 
