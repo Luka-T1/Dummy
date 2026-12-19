@@ -1,6 +1,7 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Windows;
+using System.Windows.Threading;
 using SajamKnjiga.Core.Controller;
 using SajamKnjiga.Core.DAO;
 using SajamKnjiga.Core.Models;
@@ -34,6 +35,9 @@ namespace SajamKnjiga.WPF
         private readonly KnjigaController _knjigaController;
         private readonly IzdavacController _izdavacController;
 
+        // tajmer osvezava datum i vreme u status baru svake sekunde
+        private readonly DispatcherTimer _tajmer;
+
         public MainWindow()
         {
             InitializeComponent();
@@ -63,6 +67,23 @@ namespace SajamKnjiga.WPF
             Height = SystemParameters.PrimaryScreenHeight * 0.75;
 
             Update();
+
+            _tajmer = new DispatcherTimer();
+            _tajmer.Interval = TimeSpan.FromSeconds(1);
+            _tajmer.Tick += Tajmer_Tick;
+            _tajmer.Start();
+            OsveziDatumIVreme();
+        }
+
+        private void Tajmer_Tick(object sender, EventArgs e)
+        {
+            OsveziDatumIVreme();
+        }
+
+        private void OsveziDatumIVreme()
+        {
+            DatumTextBlock.Text = DateTime.Now.ToString("dd.MM.yyyy.");
+            VremeTextBlock.Text = DateTime.Now.ToString("HH:mm:ss");
         }
 
         // poziva se iz DAO sloja svaki put kada se podaci promene (Observer)

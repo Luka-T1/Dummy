@@ -157,6 +157,12 @@
             <StatusBarItem Grid.Column="2">
                 <TextBlock Text="{Binding ElementName=MainTabControl, Path=SelectedItem.Header}"/>
             </StatusBarItem>
+            <StatusBarItem Grid.Column="3">
+                <TextBlock x:Name="DatumTextBlock"/>
+            </StatusBarItem>
+            <StatusBarItem Grid.Column="4">
+                <TextBlock x:Name="VremeTextBlock" Margin="10,0,5,0"/>
+            </StatusBarItem>
         </StatusBar>
     </Grid>
 </Window>
