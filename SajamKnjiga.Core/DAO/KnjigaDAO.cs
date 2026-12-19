@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SajamKnjiga.Core.Models;
+using SajamKnjiga.Core.Observer;
 using SajamKnjiga.Core.Utils;
 
 namespace SajamKnjiga.Core.DAO
@@ -10,11 +11,13 @@ namespace SajamKnjiga.Core.DAO
     {
         private readonly List<Knjiga> _knjige;
         private readonly Storage<Knjiga> _storage;
+        public Subject KnjigaSubject;
 
         public KnjigaDAO()
         {
             _storage = new Storage<Knjiga>("knjige.csv");
             _knjige = _storage.Load();
+            KnjigaSubject = new Subject();
         }
 
         public List<Knjiga> GetAllKnjige()
@@ -37,6 +40,7 @@ namespace SajamKnjiga.Core.DAO
 
             _knjige.Add(knjiga);
             _storage.Save(_knjige);
+            KnjigaSubject.NotifyObservers();
             return knjiga;
         }
 
@@ -56,6 +60,7 @@ namespace SajamKnjiga.Core.DAO
             stara.Autori = knjiga.Autori;
             stara.Izdavac = knjiga.Izdavac;
             _storage.Save(_knjige);
+            KnjigaSubject.NotifyObservers();
             return stara;
         }
 
@@ -69,7 +74,15 @@ namespace SajamKnjiga.Core.DAO
 
             _knjige.Remove(knjiga);
             _storage.Save(_knjige);
+            KnjigaSubject.NotifyObservers();
             return knjiga;
+        }
+
+        // cuva trenutno stanje liste, koristi se kada se menjaju veze izmedju entiteta i za File > Save
+        public void Save()
+        {
+            _storage.Save(_knjige);
+            KnjigaSubject.NotifyObservers();
         }
     }
 }
