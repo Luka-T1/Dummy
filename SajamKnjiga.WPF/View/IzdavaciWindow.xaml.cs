@@ -25,6 +25,9 @@ namespace SajamKnjiga.WPF.View
             _izdavacController = izdavacController;
             _izdavacController.Subscribe(this);
             Update();
+
+            // zatvoren prozor vise ne treba da prima obavestenja
+            Closed += (sender, e) => _izdavacController.Unsubscribe(this);
         }
 
         public void Update()
