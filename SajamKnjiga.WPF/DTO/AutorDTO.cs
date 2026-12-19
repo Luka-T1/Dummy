@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel;
+using System.Text.RegularExpressions;
 using SajamKnjiga.Core.Models;
 
 namespace SajamKnjiga.WPF.DTO
@@ -206,6 +207,10 @@ namespace SajamKnjiga.WPF.DTO
         // Prilagodjeno iz: ValidationExample, VehicleDTO.cs (vezbe 8)
         public string Error => null;
 
+        private readonly Regex _licnaKartaRegex = new Regex("^[0-9]{6,13}$");
+        private readonly Regex _telefonRegex = new Regex("^\\+?[0-9 /-]{6,15}$");
+        private readonly Regex _emailRegex = new Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+
         public string this[string columnName]
         {
             get
@@ -228,6 +233,18 @@ namespace SajamKnjiga.WPF.DTO
                     return "Telefon je obavezan";
                 if (columnName == "Email" && string.IsNullOrWhiteSpace(Email))
                     return "E-mail je obavezan";
+
+                // provera formata
+                if (columnName == "BrojLicneKarte" && !_licnaKartaRegex.IsMatch(BrojLicneKarte))
+                    return "Broj licne karte se sastoji samo od cifara";
+                if (columnName == "Telefon" && !_telefonRegex.IsMatch(Telefon))
+                    return "Telefon nije u dobrom formatu (npr. 0641234567)";
+                if (columnName == "Email" && !_emailRegex.IsMatch(Email))
+                    return "E-mail nije u dobrom formatu";
+                if (columnName == "DatumRodjenja" && DatumRodjenja >= DateTime.Today)
+                    return "Datum rodjenja mora biti u proslosti";
+                if (columnName == "GodineIskustva" && GodineIskustva < 0)
+                    return "Godine iskustva ne mogu biti negativne";
                 return null;
             }
         }
