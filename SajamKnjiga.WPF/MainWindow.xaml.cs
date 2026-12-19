@@ -21,11 +21,14 @@ namespace SajamKnjiga.WPF
         private readonly IzdavacDAO _izdavacDao;
         private readonly KupovinaDAO _kupovinaDao;
 
+        public ObservableCollection<PosetilacDTO> Posetioci { get; set; }
+        public PosetilacDTO SelectedPosetilac { get; set; }
         public ObservableCollection<AutorDTO> Autori { get; set; }
         public AutorDTO SelectedAutor { get; set; }
         public ObservableCollection<KnjigaDTO> Knjige { get; set; }
         public KnjigaDTO SelectedKnjiga { get; set; }
 
+        private readonly PosetilacController _posetilacController;
         private readonly AutorController _autorController;
         private readonly KnjigaController _knjigaController;
 
@@ -33,6 +36,7 @@ namespace SajamKnjiga.WPF
         {
             InitializeComponent();
             DataContext = this;
+            Posetioci = new ObservableCollection<PosetilacDTO>();
             Autori = new ObservableCollection<AutorDTO>();
             Knjige = new ObservableCollection<KnjigaDTO>();
 
@@ -44,8 +48,10 @@ namespace SajamKnjiga.WPF
             _kupovinaDao = new KupovinaDAO();
             Povezivanje.Povezi(_posetilacDao, _autorDao, _knjigaDao, _izdavacDao, _kupovinaDao);
 
+            _posetilacController = new PosetilacController(_posetilacDao);
             _autorController = new AutorController(_autorDao);
             _knjigaController = new KnjigaController(_knjigaDao);
+            _posetilacController.Subscribe(this);
             _autorController.Subscribe(this);
             _knjigaController.Subscribe(this);
 
@@ -59,6 +65,12 @@ namespace SajamKnjiga.WPF
         // poziva se iz DAO sloja svaki put kada se podaci promene (Observer)
         public void Update()
         {
+            Posetioci.Clear();
+            foreach (Posetilac posetilac in _posetilacController.GetAllPosetioci())
+            {
+                Posetioci.Add(new PosetilacDTO(posetilac));
+            }
+
             Autori.Clear();
             foreach (Autor autor in _autorController.GetAllAutori())
             {

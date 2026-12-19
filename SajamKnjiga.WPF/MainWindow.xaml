@@ -17,6 +17,18 @@
 
         <TabControl x:Name="MainTabControl" Grid.Row="2" Margin="5">
             <TabItem Header="Posetioci">
+                <DataGrid x:Name="PosetiociDataGrid"
+                          ItemsSource="{Binding Posetioci, UpdateSourceTrigger=PropertyChanged}"
+                          SelectedItem="{Binding SelectedPosetilac, UpdateSourceTrigger=PropertyChanged}"
+                          AutoGenerateColumns="False" SelectionMode="Single" IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Broj clanske karte" Binding="{Binding BrojClanskeKarte}" Width="*"/>
+                        <DataGridTextColumn Header="Ime" Binding="{Binding Ime}" Width="*"/>
+                        <DataGridTextColumn Header="Prezime" Binding="{Binding Prezime}" Width="*"/>
+                        <DataGridTextColumn Header="Adresa" Binding="{Binding AdresaPrikaz}" Width="2*"/>
+                        <DataGridTextColumn Header="Status" Binding="{Binding StatusPrikaz}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
             </TabItem>
             <TabItem Header="Autori">
                 <DataGrid x:Name="AutoriDataGrid"
