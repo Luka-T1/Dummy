@@ -279,6 +279,22 @@ namespace SajamKnjiga.WPF.DTO
             }
         }
 
+        private readonly string[] _validatedProperties = { "BrojClanskeKarte", "Ime", "Prezime", "DatumRodjenja", "Ulica", "Broj", "Grad", "Drzava", "KontaktTelefon", "Email", "TrenutnaGodinaClanstva" };
+
+        public bool IsValid
+        {
+            get
+            {
+                foreach (string property in _validatedProperties)
+                {
+                    if (this[property] != null)
+                        return false;
+                }
+
+                return true;
+            }
+        }
+
         public PosetilacDTO()
         {
             datumRodjenja = DateTime.Today.AddYears(-20);
@@ -326,6 +342,7 @@ namespace SajamKnjiga.WPF.DTO
             if (PropertyChanged != null)
             {
                 PropertyChanged(this, new PropertyChangedEventArgs(name));
+                PropertyChanged(this, new PropertyChangedEventArgs("IsValid"));
             }
         }
     }
