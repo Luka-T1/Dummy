@@ -162,6 +162,22 @@ namespace SajamKnjiga.WPF.DTO
             }
         }
 
+        private readonly string[] _validatedProperties = { "ISBN", "Naziv", "Zanr", "GodinaIzdanja", "Cena", "BrojStrana", "SifraIzdavaca" };
+
+        public bool IsValid
+        {
+            get
+            {
+                foreach (string property in _validatedProperties)
+                {
+                    if (this[property] != null)
+                        return false;
+                }
+
+                return true;
+            }
+        }
+
         public KnjigaDTO()
         {
             godinaIzdanja = DateTime.Today.Year;
@@ -215,6 +231,7 @@ namespace SajamKnjiga.WPF.DTO
             if (PropertyChanged != null)
             {
                 PropertyChanged(this, new PropertyChangedEventArgs(name));
+                PropertyChanged(this, new PropertyChangedEventArgs("IsValid"));
             }
         }
     }
