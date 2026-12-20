@@ -196,6 +196,9 @@ namespace SajamKnjiga.WPF
                 case 1:
                     ObrisiAutora();
                     break;
+                case 2:
+                    ObrisiKnjigu();
+                    break;
                 default:
                     break;
             }
@@ -279,6 +282,23 @@ namespace SajamKnjiga.WPF
         private bool SadrziTekst(string vrednost, string tekst)
         {
             return vrednost != null && vrednost.Contains(tekst, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private void ObrisiKnjigu()
+        {
+            if (SelectedKnjiga == null)
+            {
+                MessageBox.Show(this, "Oznacite knjigu u tabeli.", "Brisanje knjige");
+                return;
+            }
+
+            MessageBoxResult odgovor = MessageBox.Show(this,
+                $"Da li ste sigurni da zelite da obrisete knjigu {SelectedKnjiga.Naziv}?",
+                "Brisanje knjige", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (odgovor == MessageBoxResult.Yes)
+            {
+                _knjigaController.Delete(SelectedKnjiga.ISBN);
+            }
         }
 
         private void Save_Click(object sender, RoutedEventArgs e)
