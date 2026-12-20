@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Text.RegularExpressions;
 using SajamKnjiga.Core.Models;
 
 namespace SajamKnjiga.WPF.DTO
@@ -133,6 +134,8 @@ namespace SajamKnjiga.WPF.DTO
         // Prilagodjeno iz: ValidationExample, VehicleDTO.cs (vezbe 8)
         public string Error => null;
 
+        private readonly Regex _isbnRegex = new Regex("^[0-9][0-9-]{8,15}[0-9Xx]$");
+
         public string this[string columnName]
         {
             get
@@ -145,6 +148,16 @@ namespace SajamKnjiga.WPF.DTO
                     return "Zanr je obavezan";
                 if (columnName == "SifraIzdavaca" && string.IsNullOrWhiteSpace(SifraIzdavaca))
                     return "Izdavac mora biti izabran";
+
+                // provera formata i opsega
+                if (columnName == "ISBN" && !_isbnRegex.IsMatch(ISBN))
+                    return "ISBN se sastoji od cifara i crtica (npr. 978-86-521-0001-1)";
+                if (columnName == "GodinaIzdanja" && (GodinaIzdanja < 1450 || GodinaIzdanja > DateTime.Today.Year))
+                    return "Godina izdanja nije ispravna";
+                if (columnName == "Cena" && Cena <= 0)
+                    return "Cena mora biti veca od nule";
+                if (columnName == "BrojStrana" && BrojStrana <= 0)
+                    return "Broj strana mora biti veci od nule";
                 return null;
             }
         }
