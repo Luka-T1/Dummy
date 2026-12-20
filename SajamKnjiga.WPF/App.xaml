@@ -4,6 +4,13 @@
              xmlns:local="clr-namespace:SajamKnjiga.WPF"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
-
+        <!-- Prilagodjeno iz: ValidationExample, AddVehicle.xaml (vezbe 8) -->
+        <!-- sablon je ovde da bi ga koristili svi dijalozi -->
+        <ControlTemplate x:Key="ValidationTemplate">
+            <StackPanel>
+                <AdornedElementPlaceholder x:Name="textBox"/>
+                <TextBlock Text="{Binding [0].ErrorContent}" Foreground="Red" FontSize="11"/>
+            </StackPanel>
+        </ControlTemplate>
     </Application.Resources>
 </Application>

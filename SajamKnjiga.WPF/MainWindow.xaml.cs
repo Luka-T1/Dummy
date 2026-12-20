@@ -1,6 +1,9 @@
 using System;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Windows;
+using System.Windows.Data;
+using System.Windows.Input;
 using System.Windows.Threading;
 using SajamKnjiga.Core.Controller;
 using SajamKnjiga.Core.DAO;
@@ -55,7 +58,7 @@ namespace SajamKnjiga.WPF
             Povezivanje.Povezi(_posetilacDao, _autorDao, _knjigaDao, _izdavacDao, _kupovinaDao);
 
             _posetilacController = new PosetilacController(_posetilacDao);
-            _autorController = new AutorController(_autorDao);
+            _autorController = new AutorController(_autorDao, _knjigaDao, _izdavacDao);
             _knjigaController = new KnjigaController(_knjigaDao);
             _izdavacController = new IzdavacController(_izdavacDao);
             _posetilacController.Subscribe(this);
@@ -114,27 +117,120 @@ namespace SajamKnjiga.WPF
         {
             switch (MainTabControl.SelectedIndex)
             {
+                case 1:
+                    DodajAutora();
+                    break;
                 default:
                     break;
             }
+        }
+
+        private void DodajAutora()
+        {
+            AddAutor addAutor = new AddAutor(_autorController);
+            addAutor.Owner = this;
+            addAutor.ShowDialog();
         }
 
         private void Edit_Click(object sender, RoutedEventArgs e)
         {
             switch (MainTabControl.SelectedIndex)
             {
+                case 1:
+                    IzmeniAutora();
+                    break;
                 default:
                     break;
             }
+        }
+
+        private void IzmeniAutora()
+        {
+            if (SelectedAutor == null)
+            {
+                MessageBox.Show(this, "Oznacite autora u tabeli.", "Izmena autora");
+                return;
+            }
+
+            Autor autor = _autorController.GetAutor(SelectedAutor.BrojLicneKarte);
+            EditAutor editAutor = new EditAutor(_autorController, autor);
+            editAutor.Owner = this;
+            editAutor.ShowDialog();
         }
 
         private void Delete_Click(object sender, RoutedEventArgs e)
         {
             switch (MainTabControl.SelectedIndex)
             {
+                case 1:
+                    ObrisiAutora();
+                    break;
                 default:
                     break;
             }
+        }
+
+        private void ObrisiAutora()
+        {
+            if (SelectedAutor == null)
+            {
+                MessageBox.Show(this, "Oznacite autora u tabeli.", "Brisanje autora");
+                return;
+            }
+
+            MessageBoxResult odgovor = MessageBox.Show(this,
+                $"Da li ste sigurni da zelite da obrisete autora {SelectedAutor.Ime} {SelectedAutor.Prezime}?",
+                "Brisanje autora", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (odgovor == MessageBoxResult.Yes)
+            {
+                if (_autorController.Delete(SelectedAutor.BrojLicneKarte) == null)
+                {
+                    MessageBox.Show(this, "Autor ne moze biti obrisan jer je jedini autor neke knjige.", "Brisanje autora");
+                }
+            }
+        }
+
+        // pretraga ne menja podatke, samo filtrira prikaz tabele na otvorenom tabu
+        private void Search_Click(object sender, RoutedEventArgs e)
+        {
+            string tekst = PretragaTextBox.Text.Trim();
+
+            switch (MainTabControl.SelectedIndex)
+            {
+                case 0:
+                    PostaviFilter(Posetioci, o => tekst == "" || SadrziTekst(((PosetilacDTO)o).BrojClanskeKarte, tekst)
+                        || SadrziTekst(((PosetilacDTO)o).Ime, tekst) || SadrziTekst(((PosetilacDTO)o).Prezime, tekst));
+                    break;
+                case 1:
+                    PostaviFilter(Autori, o => tekst == "" || SadrziTekst(((AutorDTO)o).Ime, tekst)
+                        || SadrziTekst(((AutorDTO)o).Prezime, tekst));
+                    break;
+                case 2:
+                    PostaviFilter(Knjige, o => tekst == "" || SadrziTekst(((KnjigaDTO)o).ISBN, tekst)
+                        || SadrziTekst(((KnjigaDTO)o).Naziv, tekst));
+                    break;
+            }
+        }
+
+        // Enter u polju za pretragu radi isto sto i dugme za pretragu
+        private void PretragaTextBox_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                Search_Click(sender, e);
+            }
+        }
+
+        private void PostaviFilter(object kolekcija, Predicate<object> filter)
+        {
+            ICollectionView prikaz = CollectionViewSource.GetDefaultView(kolekcija);
+            prikaz.Filter = filter;
+        }
+
+        // pretraga ne razlikuje velika i mala slova
+        private bool SadrziTekst(string vrednost, string tekst)
+        {
+            return vrednost != null && vrednost.Contains(tekst, StringComparison.OrdinalIgnoreCase);
         }
 
         private void Save_Click(object sender, RoutedEventArgs e)

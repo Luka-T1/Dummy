@@ -1,11 +1,12 @@
 using System;
 using System.ComponentModel;
+using System.Text.RegularExpressions;
 using SajamKnjiga.Core.Models;
 
 namespace SajamKnjiga.WPF.DTO
 {
     // Po uzoru na VehicleDTO iz CRUDExample (vezbe 5 i 6)
-    public class AutorDTO : INotifyPropertyChanged
+    public class AutorDTO : INotifyPropertyChanged, IDataErrorInfo
     {
         private string brojLicneKarte;
         public string BrojLicneKarte
@@ -203,6 +204,67 @@ namespace SajamKnjiga.WPF.DTO
             }
         }
 
+        // Prilagodjeno iz: ValidationExample, VehicleDTO.cs (vezbe 8)
+        public string Error => null;
+
+        private readonly Regex _licnaKartaRegex = new Regex("^[0-9]{6,13}$");
+        private readonly Regex _telefonRegex = new Regex("^\\+?[0-9 /-]{6,15}$");
+        private readonly Regex _emailRegex = new Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+
+        public string this[string columnName]
+        {
+            get
+            {
+                if (columnName == "BrojLicneKarte" && string.IsNullOrWhiteSpace(BrojLicneKarte))
+                    return "Broj licne karte je obavezan";
+                if (columnName == "Ime" && string.IsNullOrWhiteSpace(Ime))
+                    return "Ime je obavezno";
+                if (columnName == "Prezime" && string.IsNullOrWhiteSpace(Prezime))
+                    return "Prezime je obavezno";
+                if (columnName == "Ulica" && string.IsNullOrWhiteSpace(Ulica))
+                    return "Ulica je obavezna";
+                if (columnName == "Broj" && string.IsNullOrWhiteSpace(Broj))
+                    return "Broj je obavezan";
+                if (columnName == "Grad" && string.IsNullOrWhiteSpace(Grad))
+                    return "Grad je obavezan";
+                if (columnName == "Drzava" && string.IsNullOrWhiteSpace(Drzava))
+                    return "Drzava je obavezna";
+                if (columnName == "Telefon" && string.IsNullOrWhiteSpace(Telefon))
+                    return "Telefon je obavezan";
+                if (columnName == "Email" && string.IsNullOrWhiteSpace(Email))
+                    return "E-mail je obavezan";
+
+                // provera formata
+                if (columnName == "BrojLicneKarte" && !_licnaKartaRegex.IsMatch(BrojLicneKarte))
+                    return "Broj licne karte se sastoji samo od cifara";
+                if (columnName == "Telefon" && !_telefonRegex.IsMatch(Telefon))
+                    return "Telefon nije u dobrom formatu (npr. 0641234567)";
+                if (columnName == "Email" && !_emailRegex.IsMatch(Email))
+                    return "E-mail nije u dobrom formatu";
+                if (columnName == "DatumRodjenja" && DatumRodjenja >= DateTime.Today)
+                    return "Datum rodjenja mora biti u proslosti";
+                if (columnName == "GodineIskustva" && GodineIskustva < 0)
+                    return "Godine iskustva ne mogu biti negativne";
+                return null;
+            }
+        }
+
+        private readonly string[] _validatedProperties = { "BrojLicneKarte", "Ime", "Prezime", "DatumRodjenja", "Ulica", "Broj", "Grad", "Drzava", "Telefon", "Email", "GodineIskustva" };
+
+        public bool IsValid
+        {
+            get
+            {
+                foreach (string property in _validatedProperties)
+                {
+                    if (this[property] != null)
+                        return false;
+                }
+
+                return true;
+            }
+        }
+
         public AutorDTO()
         {
             datumRodjenja = DateTime.Today.AddYears(-30);
@@ -244,6 +306,8 @@ namespace SajamKnjiga.WPF.DTO
             if (PropertyChanged != null)
             {
                 PropertyChanged(this, new PropertyChangedEventArgs(name));
+                // posle svake promene osvezava se i IsValid, da bi dugme Potvrdi znalo da li sme da bude aktivno
+                PropertyChanged(this, new PropertyChangedEventArgs("IsValid"));
             }
         }
     }

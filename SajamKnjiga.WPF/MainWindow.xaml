@@ -90,6 +90,24 @@
             </MenuItem>
         </Menu>
 
+        <ToolBar Grid.Row="1">
+            <Button Click="New_Click" ToolTip="Dodavanje novog entiteta na otvorenom tabu">
+                <Path Style="{StaticResource IkonicaStil}" Data="M 2,8 H 14 M 8,2 V 14"/>
+            </Button>
+            <Button Click="Edit_Click" ToolTip="Izmena oznacenog entiteta">
+                <Path Style="{StaticResource IkonicaStil}" Data="M 2,14 L 3,10 L 11,2 L 14,5 L 6,13 Z M 9,4 L 12,7"/>
+            </Button>
+            <Button Click="Delete_Click" ToolTip="Brisanje oznacenog entiteta">
+                <Path Style="{StaticResource IkonicaStil}" Data="M 3,4 H 13 M 6,4 V 2 H 10 V 4 M 4,4 L 5,14 H 11 L 12,4 M 7,6 V 12 M 9,6 V 12"/>
+            </Button>
+            <Separator/>
+            <TextBox x:Name="PretragaTextBox" Width="200" VerticalContentAlignment="Center" KeyDown="PretragaTextBox_KeyDown"
+                     ToolTip="Unesite tekst za pretragu otvorenog taba"/>
+            <Button Click="Search_Click" ToolTip="Pretraga tabele na otvorenom tabu">
+                <Path Style="{StaticResource IkonicaStil}" Data="M 11,7 A 4,4 0 1 1 3,7 A 4,4 0 1 1 11,7 M 10,10 L 14,14"/>
+            </Button>
+        </ToolBar>
+
         <TabControl x:Name="MainTabControl" Grid.Row="2" Margin="5">
             <TabItem Header="Posetioci">
                 <DataGrid x:Name="PosetiociDataGrid"
