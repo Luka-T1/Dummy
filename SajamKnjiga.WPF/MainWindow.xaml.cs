@@ -117,12 +117,22 @@ namespace SajamKnjiga.WPF
         {
             switch (MainTabControl.SelectedIndex)
             {
+                case 0:
+                    DodajPosetioca();
+                    break;
                 case 1:
                     DodajAutora();
                     break;
                 default:
                     break;
             }
+        }
+
+        private void DodajPosetioca()
+        {
+            AddPosetilac addPosetilac = new AddPosetilac(_posetilacController);
+            addPosetilac.Owner = this;
+            addPosetilac.ShowDialog();
         }
 
         private void DodajAutora()
