@@ -1,6 +1,7 @@
 using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.IO;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Input;
@@ -282,11 +283,20 @@ namespace SajamKnjiga.WPF
 
         private void Save_Click(object sender, RoutedEventArgs e)
         {
-            _posetilacDao.Save();
-            _autorDao.Save();
-            _knjigaDao.Save();
-            _izdavacDao.Save();
-            _kupovinaDao.Save();
+            try
+            {
+                _posetilacDao.Save();
+                _autorDao.Save();
+                _knjigaDao.Save();
+                _izdavacDao.Save();
+                _kupovinaDao.Save();
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                // datoteka je zakljucana ili nema dozvole za upis
+                MessageBox.Show(this, "Podaci nisu sacuvani.\n" + ex.Message, "Save", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
             MessageBox.Show(this, "Podaci su sacuvani.", "Save", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
