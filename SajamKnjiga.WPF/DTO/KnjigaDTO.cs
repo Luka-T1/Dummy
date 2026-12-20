@@ -6,7 +6,7 @@ using SajamKnjiga.Core.Models;
 namespace SajamKnjiga.WPF.DTO
 {
     // Po uzoru na VehicleDTO iz CRUDExample (vezbe 5 i 6)
-    public class KnjigaDTO : INotifyPropertyChanged
+    public class KnjigaDTO : INotifyPropertyChanged, IDataErrorInfo
     {
         private string isbn;
         public string ISBN
@@ -129,6 +129,25 @@ namespace SajamKnjiga.WPF.DTO
 
         // licne karte autora knjige, biraju se u dijalogu iz liste
         public List<string> LicneKarteAutora { get; set; }
+
+        // Prilagodjeno iz: ValidationExample, VehicleDTO.cs (vezbe 8)
+        public string Error => null;
+
+        public string this[string columnName]
+        {
+            get
+            {
+                if (columnName == "ISBN" && string.IsNullOrWhiteSpace(ISBN))
+                    return "ISBN je obavezan";
+                if (columnName == "Naziv" && string.IsNullOrWhiteSpace(Naziv))
+                    return "Naziv je obavezan";
+                if (columnName == "Zanr" && string.IsNullOrWhiteSpace(Zanr))
+                    return "Zanr je obavezan";
+                if (columnName == "SifraIzdavaca" && string.IsNullOrWhiteSpace(SifraIzdavaca))
+                    return "Izdavac mora biti izabran";
+                return null;
+            }
+        }
 
         public KnjigaDTO()
         {
