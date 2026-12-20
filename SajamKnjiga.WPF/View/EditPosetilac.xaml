@@ -101,5 +101,16 @@
                 </DataGrid.Columns>
             </DataGrid>
         </TabItem>
+        <TabItem Header="Zelje">
+            <DataGrid ItemsSource="{Binding Zelje}" Margin="10"
+                      AutoGenerateColumns="False" SelectionMode="Single" IsReadOnly="True">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="ISBN" Binding="{Binding ISBN}" Width="*"/>
+                    <DataGridTextColumn Header="Naziv" Binding="{Binding Naziv}" Width="2*"/>
+                    <DataGridTextColumn Header="Zanr" Binding="{Binding Zanr}" Width="*"/>
+                    <DataGridTextColumn Header="Cena" Binding="{Binding Cena, StringFormat=F2}" Width="*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </TabItem>
     </TabControl>
 </Window>

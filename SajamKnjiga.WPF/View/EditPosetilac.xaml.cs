@@ -14,6 +14,7 @@ namespace SajamKnjiga.WPF.View
     {
         public PosetilacDTO Posetilac { get; set; }
         public ObservableCollection<KupovinaDTO> Kupovine { get; set; }
+        public ObservableCollection<KnjigaDTO> Zelje { get; set; }
 
         private readonly PosetilacController _posetilacController;
 
@@ -30,6 +31,12 @@ namespace SajamKnjiga.WPF.View
             foreach (Kupovina kupovina in posetilac.ListaKupovina)
             {
                 Kupovine.Add(new KupovinaDTO(kupovina));
+            }
+
+            Zelje = new ObservableCollection<KnjigaDTO>();
+            foreach (Knjiga knjiga in posetilac.ListaZelja)
+            {
+                Zelje.Add(new KnjigaDTO(knjiga));
             }
         }
 
