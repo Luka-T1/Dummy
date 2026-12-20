@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -38,6 +40,9 @@ namespace SajamKnjiga.WPF
         private readonly AutorController _autorController;
         private readonly KnjigaController _knjigaController;
         private readonly IzdavacController _izdavacController;
+
+        // poslednja pretraga za svaki tab
+        private readonly Dictionary<int, string> _pretrage = new Dictionary<int, string>();
 
         // tajmer osvezava datum i vreme u status baru svake sekunde
         private readonly DispatcherTimer _tajmer;
@@ -271,6 +276,20 @@ namespace SajamKnjiga.WPF
                         || SadrziTekst(((KnjigaDTO)o).Naziv, tekst));
                     break;
             }
+            _pretrage[MainTabControl.SelectedIndex] = tekst;
+        }
+
+        // svaki tab pamti svoju pretragu, pa se pri promeni taba prikazuje njen tekst
+        private void MainTabControl_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            // isti dogadjaj stize i kada se oznaci red u tabeli
+            if (e.Source != MainTabControl)
+            {
+                return;
+            }
+
+            _pretrage.TryGetValue(MainTabControl.SelectedIndex, out string tekst);
+            PretragaTextBox.Text = tekst ?? "";
         }
 
         private bool IspravanUpit(string[] reci, int najviseReci)

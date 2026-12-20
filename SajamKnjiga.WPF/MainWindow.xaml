@@ -108,7 +108,7 @@
             </Button>
         </ToolBar>
 
-        <TabControl x:Name="MainTabControl" Grid.Row="2" Margin="5">
+        <TabControl x:Name="MainTabControl" Grid.Row="2" Margin="5" SelectionChanged="MainTabControl_SelectionChanged">
             <TabItem Header="Posetioci">
                 <DataGrid x:Name="PosetiociDataGrid"
                           ItemsSource="{Binding Posetioci, UpdateSourceTrigger=PropertyChanged}"
