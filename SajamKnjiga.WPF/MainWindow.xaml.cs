@@ -146,12 +146,29 @@ namespace SajamKnjiga.WPF
         {
             switch (MainTabControl.SelectedIndex)
             {
+                case 0:
+                    IzmeniPosetioca();
+                    break;
                 case 1:
                     IzmeniAutora();
                     break;
                 default:
                     break;
             }
+        }
+
+        private void IzmeniPosetioca()
+        {
+            if (SelectedPosetilac == null)
+            {
+                MessageBox.Show(this, "Oznacite posetioca u tabeli.", "Izmena posetioca");
+                return;
+            }
+
+            Posetilac posetilac = _posetilacController.GetPosetilac(SelectedPosetilac.BrojClanskeKarte);
+            EditPosetilac editPosetilac = new EditPosetilac(_posetilacController, posetilac);
+            editPosetilac.Owner = this;
+            editPosetilac.ShowDialog();
         }
 
         private void IzmeniAutora()
