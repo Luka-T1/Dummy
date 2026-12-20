@@ -189,11 +189,31 @@ namespace SajamKnjiga.WPF
         {
             switch (MainTabControl.SelectedIndex)
             {
+                case 0:
+                    ObrisiPosetioca();
+                    break;
                 case 1:
                     ObrisiAutora();
                     break;
                 default:
                     break;
+            }
+        }
+
+        private void ObrisiPosetioca()
+        {
+            if (SelectedPosetilac == null)
+            {
+                MessageBox.Show(this, "Oznacite posetioca u tabeli.", "Brisanje posetioca");
+                return;
+            }
+
+            MessageBoxResult odgovor = MessageBox.Show(this,
+                $"Da li ste sigurni da zelite da obrisete posetioca {SelectedPosetilac.Ime} {SelectedPosetilac.Prezime}?",
+                "Brisanje posetioca", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (odgovor == MessageBoxResult.Yes)
+            {
+                _posetilacController.Delete(SelectedPosetilac.BrojClanskeKarte);
             }
         }
 
