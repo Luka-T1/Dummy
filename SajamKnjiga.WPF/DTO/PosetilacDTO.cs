@@ -1,11 +1,12 @@
 using System;
 using System.ComponentModel;
+using System.Text.RegularExpressions;
 using SajamKnjiga.Core.Models;
 
 namespace SajamKnjiga.WPF.DTO
 {
     // Po uzoru na VehicleDTO iz CRUDExample (vezbe 5 i 6)
-    public class PosetilacDTO : INotifyPropertyChanged
+    public class PosetilacDTO : INotifyPropertyChanged, IDataErrorInfo
     {
         private string brojClanskeKarte;
         public string BrojClanskeKarte
@@ -230,6 +231,70 @@ namespace SajamKnjiga.WPF.DTO
             }
         }
 
+        // Prilagodjeno iz: ValidationExample, VehicleDTO.cs (vezbe 8)
+        public string Error => null;
+
+        private readonly Regex _clanskaKartaRegex = new Regex("^SK-[0-9]+-[0-9]{4}$");
+        private readonly Regex _telefonRegex = new Regex("^\\+?[0-9 /-]{6,15}$");
+        private readonly Regex _emailRegex = new Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+
+        public string this[string columnName]
+        {
+            get
+            {
+                // znak | razdvaja vrednosti u fajlu, pa ne sme da se nadje u unosu
+                if (GetType().GetProperty(columnName).GetValue(this) is string tekst && tekst.Contains('|'))
+                    return "Znak | nije dozvoljen";
+                if (columnName == "BrojClanskeKarte" && string.IsNullOrWhiteSpace(BrojClanskeKarte))
+                    return "Broj clanske karte je obavezan";
+                if (columnName == "Ime" && string.IsNullOrWhiteSpace(Ime))
+                    return "Ime je obavezno";
+                if (columnName == "Prezime" && string.IsNullOrWhiteSpace(Prezime))
+                    return "Prezime je obavezno";
+                if (columnName == "Ulica" && string.IsNullOrWhiteSpace(Ulica))
+                    return "Ulica je obavezna";
+                if (columnName == "Broj" && string.IsNullOrWhiteSpace(Broj))
+                    return "Broj je obavezan";
+                if (columnName == "Grad" && string.IsNullOrWhiteSpace(Grad))
+                    return "Grad je obavezan";
+                if (columnName == "Drzava" && string.IsNullOrWhiteSpace(Drzava))
+                    return "Drzava je obavezna";
+                if (columnName == "KontaktTelefon" && string.IsNullOrWhiteSpace(KontaktTelefon))
+                    return "Kontakt telefon je obavezan";
+                if (columnName == "Email" && string.IsNullOrWhiteSpace(Email))
+                    return "E-mail je obavezan";
+
+                // provera formata
+                if (columnName == "BrojClanskeKarte" && !_clanskaKartaRegex.IsMatch(BrojClanskeKarte))
+                    return "Format clanske karte je SK-broj-godina (npr. SK-1-2023)";
+                if (columnName == "KontaktTelefon" && !_telefonRegex.IsMatch(KontaktTelefon))
+                    return "Telefon nije u dobrom formatu (npr. 0641234567)";
+                if (columnName == "Email" && !_emailRegex.IsMatch(Email))
+                    return "E-mail nije u dobrom formatu";
+                if (columnName == "DatumRodjenja" && DatumRodjenja >= DateTime.Today)
+                    return "Datum rodjenja mora biti u proslosti";
+                if (columnName == "TrenutnaGodinaClanstva" && TrenutnaGodinaClanstva < 1)
+                    return "Godina clanstva mora biti najmanje 1";
+                return null;
+            }
+        }
+
+        private readonly string[] _validatedProperties = { "BrojClanskeKarte", "Ime", "Prezime", "DatumRodjenja", "Ulica", "Broj", "Grad", "Drzava", "KontaktTelefon", "Email", "TrenutnaGodinaClanstva" };
+
+        public bool IsValid
+        {
+            get
+            {
+                foreach (string property in _validatedProperties)
+                {
+                    if (this[property] != null)
+                        return false;
+                }
+
+                return true;
+            }
+        }
+
         public PosetilacDTO()
         {
             datumRodjenja = DateTime.Today.AddYears(-20);
@@ -277,6 +342,7 @@ namespace SajamKnjiga.WPF.DTO
             if (PropertyChanged != null)
             {
                 PropertyChanged(this, new PropertyChangedEventArgs(name));
+                PropertyChanged(this, new PropertyChangedEventArgs("IsValid"));
             }
         }
     }

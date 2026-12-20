@@ -1,6 +1,7 @@
 using System;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.IO;
 using System.Windows;
 using System.Windows.Data;
 using System.Windows.Input;
@@ -57,7 +58,7 @@ namespace SajamKnjiga.WPF
             _kupovinaDao = new KupovinaDAO();
             Povezivanje.Povezi(_posetilacDao, _autorDao, _knjigaDao, _izdavacDao, _kupovinaDao);
 
-            _posetilacController = new PosetilacController(_posetilacDao);
+            _posetilacController = new PosetilacController(_posetilacDao, _kupovinaDao);
             _autorController = new AutorController(_autorDao, _knjigaDao, _izdavacDao);
             _knjigaController = new KnjigaController(_knjigaDao);
             _izdavacController = new IzdavacController(_izdavacDao);
@@ -117,12 +118,22 @@ namespace SajamKnjiga.WPF
         {
             switch (MainTabControl.SelectedIndex)
             {
+                case 0:
+                    DodajPosetioca();
+                    break;
                 case 1:
                     DodajAutora();
                     break;
                 default:
                     break;
             }
+        }
+
+        private void DodajPosetioca()
+        {
+            AddPosetilac addPosetilac = new AddPosetilac(_posetilacController);
+            addPosetilac.Owner = this;
+            addPosetilac.ShowDialog();
         }
 
         private void DodajAutora()
@@ -136,12 +147,29 @@ namespace SajamKnjiga.WPF
         {
             switch (MainTabControl.SelectedIndex)
             {
+                case 0:
+                    IzmeniPosetioca();
+                    break;
                 case 1:
                     IzmeniAutora();
                     break;
                 default:
                     break;
             }
+        }
+
+        private void IzmeniPosetioca()
+        {
+            if (SelectedPosetilac == null)
+            {
+                MessageBox.Show(this, "Oznacite posetioca u tabeli.", "Izmena posetioca");
+                return;
+            }
+
+            Posetilac posetilac = _posetilacController.GetPosetilac(SelectedPosetilac.BrojClanskeKarte);
+            EditPosetilac editPosetilac = new EditPosetilac(_posetilacController, posetilac);
+            editPosetilac.Owner = this;
+            editPosetilac.ShowDialog();
         }
 
         private void IzmeniAutora()
@@ -162,11 +190,31 @@ namespace SajamKnjiga.WPF
         {
             switch (MainTabControl.SelectedIndex)
             {
+                case 0:
+                    ObrisiPosetioca();
+                    break;
                 case 1:
                     ObrisiAutora();
                     break;
                 default:
                     break;
+            }
+        }
+
+        private void ObrisiPosetioca()
+        {
+            if (SelectedPosetilac == null)
+            {
+                MessageBox.Show(this, "Oznacite posetioca u tabeli.", "Brisanje posetioca");
+                return;
+            }
+
+            MessageBoxResult odgovor = MessageBox.Show(this,
+                $"Da li ste sigurni da zelite da obrisete posetioca {SelectedPosetilac.Ime} {SelectedPosetilac.Prezime}?",
+                "Brisanje posetioca", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (odgovor == MessageBoxResult.Yes)
+            {
+                _posetilacController.Delete(SelectedPosetilac.BrojClanskeKarte);
             }
         }
 
@@ -235,11 +283,20 @@ namespace SajamKnjiga.WPF
 
         private void Save_Click(object sender, RoutedEventArgs e)
         {
-            _posetilacDao.Save();
-            _autorDao.Save();
-            _knjigaDao.Save();
-            _izdavacDao.Save();
-            _kupovinaDao.Save();
+            try
+            {
+                _posetilacDao.Save();
+                _autorDao.Save();
+                _knjigaDao.Save();
+                _izdavacDao.Save();
+                _kupovinaDao.Save();
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                // datoteka je zakljucana ili nema dozvole za upis
+                MessageBox.Show(this, "Podaci nisu sacuvani.\n" + ex.Message, "Save", MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
             MessageBox.Show(this, "Podaci su sacuvani.", "Save", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
