@@ -242,25 +242,61 @@ namespace SajamKnjiga.WPF
         }
 
         // pretraga ne menja podatke, samo filtrira prikaz tabele na otvorenom tabu
+        // reci u upitu su razdvojene zarezima:
+        // posetioci - "prezime", "prezime, ime" ili "broj karte, ime, prezime"
+        // autori - "prezime" ili "prezime, ime", knjige - deo naziva ili ISBN-a
         private void Search_Click(object sender, RoutedEventArgs e)
         {
             string tekst = PretragaTextBox.Text.Trim();
+            string[] reci = tekst.Split(',', StringSplitOptions.TrimEntries);
 
             switch (MainTabControl.SelectedIndex)
             {
                 case 0:
-                    PostaviFilter(Posetioci, o => tekst == "" || SadrziTekst(((PosetilacDTO)o).BrojClanskeKarte, tekst)
-                        || SadrziTekst(((PosetilacDTO)o).Ime, tekst) || SadrziTekst(((PosetilacDTO)o).Prezime, tekst));
+                    if (tekst != "" && !IspravanUpit(reci, 3))
+                    {
+                        return;
+                    }
+                    PostaviFilter(Posetioci, o => tekst == "" || OdgovaraPosetilac((PosetilacDTO)o, reci));
                     break;
                 case 1:
-                    PostaviFilter(Autori, o => tekst == "" || SadrziTekst(((AutorDTO)o).Ime, tekst)
-                        || SadrziTekst(((AutorDTO)o).Prezime, tekst));
+                    if (tekst != "" && !IspravanUpit(reci, 2))
+                    {
+                        return;
+                    }
+                    PostaviFilter(Autori, o => tekst == "" || OdgovaraImenu(((AutorDTO)o).Prezime, ((AutorDTO)o).Ime, reci));
                     break;
                 case 2:
                     PostaviFilter(Knjige, o => tekst == "" || SadrziTekst(((KnjigaDTO)o).ISBN, tekst)
                         || SadrziTekst(((KnjigaDTO)o).Naziv, tekst));
                     break;
             }
+        }
+
+        private bool IspravanUpit(string[] reci, int najviseReci)
+        {
+            if (reci.Length > najviseReci || Array.Exists(reci, rec => rec == ""))
+            {
+                MessageBox.Show(this, $"Unesite najvise {najviseReci} reci razdvojene zarezima.", "Pretraga");
+                return false;
+            }
+            return true;
+        }
+
+        private bool OdgovaraPosetilac(PosetilacDTO posetilac, string[] reci)
+        {
+            if (reci.Length == 3)
+            {
+                return SadrziTekst(posetilac.BrojClanskeKarte, reci[0])
+                    && SadrziTekst(posetilac.Ime, reci[1]) && SadrziTekst(posetilac.Prezime, reci[2]);
+            }
+            return OdgovaraImenu(posetilac.Prezime, posetilac.Ime, reci);
+        }
+
+        // prva rec se trazi u prezimenu, a druga (ako je uneta) u imenu
+        private bool OdgovaraImenu(string prezime, string ime, string[] reci)
+        {
+            return SadrziTekst(prezime, reci[0]) && (reci.Length == 1 || SadrziTekst(ime, reci[1]));
         }
 
         // Enter u polju za pretragu radi isto sto i dugme za pretragu
