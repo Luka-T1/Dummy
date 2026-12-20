@@ -1,4 +1,5 @@
 using System;
+using System.Collections.ObjectModel;
 using System.Windows;
 using SajamKnjiga.Core.Controller;
 using SajamKnjiga.Core.Models;
@@ -12,6 +13,7 @@ namespace SajamKnjiga.WPF.View
     public partial class EditPosetilac : Window
     {
         public PosetilacDTO Posetilac { get; set; }
+        public ObservableCollection<KupovinaDTO> Kupovine { get; set; }
 
         private readonly PosetilacController _posetilacController;
 
@@ -23,6 +25,12 @@ namespace SajamKnjiga.WPF.View
 
             // forma radi nad kopijom, pa se izmene ne vide u tabeli dok se ne potvrde
             Posetilac = new PosetilacDTO(posetilac);
+
+            Kupovine = new ObservableCollection<KupovinaDTO>();
+            foreach (Kupovina kupovina in posetilac.ListaKupovina)
+            {
+                Kupovine.Add(new KupovinaDTO(kupovina));
+            }
         }
 
         private void Potvrdi_Click(object sender, RoutedEventArgs e)

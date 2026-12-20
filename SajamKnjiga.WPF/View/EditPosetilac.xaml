@@ -89,5 +89,17 @@
                 </Grid>
             </ScrollViewer>
         </TabItem>
+        <TabItem Header="Kupljene">
+            <DataGrid ItemsSource="{Binding Kupovine}" Margin="10"
+                      AutoGenerateColumns="False" SelectionMode="Single" IsReadOnly="True">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="ISBN" Binding="{Binding ISBN}" Width="*"/>
+                    <DataGridTextColumn Header="Naziv" Binding="{Binding NazivKnjige}" Width="2*"/>
+                    <DataGridTextColumn Header="Datum kupovine" Binding="{Binding DatumKupovine, StringFormat=dd.MM.yyyy.}" Width="*"/>
+                    <DataGridTextColumn Header="Ocena" Binding="{Binding Ocena}" Width="Auto"/>
+                    <DataGridTextColumn Header="Komentar" Binding="{Binding Komentar}" Width="2*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </TabItem>
     </TabControl>
 </Window>
