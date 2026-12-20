@@ -57,7 +57,7 @@ namespace SajamKnjiga.WPF
             _kupovinaDao = new KupovinaDAO();
             Povezivanje.Povezi(_posetilacDao, _autorDao, _knjigaDao, _izdavacDao, _kupovinaDao);
 
-            _posetilacController = new PosetilacController(_posetilacDao);
+            _posetilacController = new PosetilacController(_posetilacDao, _kupovinaDao);
             _autorController = new AutorController(_autorDao, _knjigaDao, _izdavacDao);
             _knjigaController = new KnjigaController(_knjigaDao);
             _izdavacController = new IzdavacController(_izdavacDao);
