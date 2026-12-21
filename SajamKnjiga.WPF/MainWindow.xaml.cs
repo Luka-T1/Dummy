@@ -352,6 +352,16 @@ namespace SajamKnjiga.WPF
             return SadrziTekst(prezime, reci[0]) && (reci.Length == 1 || SadrziTekst(ime, reci[1]));
         }
 
+        // dupli klik na red tabele otvara dijalog za izmenu tog reda
+        private void DataGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            // dupli klik na zaglavlje kolone ne otvara izmenu
+            if (ItemsControl.ContainerFromElement((DataGrid)sender, (DependencyObject)e.OriginalSource) is DataGridRow)
+            {
+                Edit_Click(sender, e);
+            }
+        }
+
         // Enter u polju za pretragu radi isto sto i dugme za pretragu
         private void PretragaTextBox_KeyDown(object sender, KeyEventArgs e)
         {

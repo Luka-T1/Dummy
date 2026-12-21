@@ -113,7 +113,8 @@
                 <DataGrid x:Name="PosetiociDataGrid"
                           ItemsSource="{Binding Posetioci, UpdateSourceTrigger=PropertyChanged}"
                           SelectedItem="{Binding SelectedPosetilac, UpdateSourceTrigger=PropertyChanged}"
-                          AutoGenerateColumns="False" SelectionMode="Single" IsReadOnly="True">
+                          AutoGenerateColumns="False" SelectionMode="Single" IsReadOnly="True"
+                          MouseDoubleClick="DataGrid_MouseDoubleClick">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Broj clanske karte" Binding="{Binding BrojClanskeKarte}" Width="*"/>
                         <DataGridTextColumn Header="Ime" Binding="{Binding Ime}" Width="*"/>
@@ -127,7 +128,8 @@
                 <DataGrid x:Name="AutoriDataGrid"
                           ItemsSource="{Binding Autori, UpdateSourceTrigger=PropertyChanged}"
                           SelectedItem="{Binding SelectedAutor, UpdateSourceTrigger=PropertyChanged}"
-                          AutoGenerateColumns="False" SelectionMode="Single" IsReadOnly="True">
+                          AutoGenerateColumns="False" SelectionMode="Single" IsReadOnly="True"
+                          MouseDoubleClick="DataGrid_MouseDoubleClick">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Ime" Binding="{Binding Ime}" Width="*"/>
                         <DataGridTextColumn Header="Prezime" Binding="{Binding Prezime}" Width="*"/>
@@ -141,7 +143,8 @@
                 <DataGrid x:Name="KnjigeDataGrid"
                           ItemsSource="{Binding Knjige, UpdateSourceTrigger=PropertyChanged}"
                           SelectedItem="{Binding SelectedKnjiga, UpdateSourceTrigger=PropertyChanged}"
-                          AutoGenerateColumns="False" SelectionMode="Single" IsReadOnly="True">
+                          AutoGenerateColumns="False" SelectionMode="Single" IsReadOnly="True"
+                          MouseDoubleClick="DataGrid_MouseDoubleClick">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="ISBN" Binding="{Binding ISBN}" Width="*"/>
                         <DataGridTextColumn Header="Naziv" Binding="{Binding Naziv}" Width="2*"/>
