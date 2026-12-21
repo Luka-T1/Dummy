@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:SajamKnjiga.WPF"
         mc:Ignorable="d"
-        Title="Sajam knjiga" WindowStartupLocation="CenterScreen">
+        Title="Sajam knjiga" WindowStartupLocation="CenterScreen" KeyDown="Window_KeyDown">
     <Window.Resources>
         <!-- ikonice su nacrtane kao Path, da ne bi morale da se dodaju slike u projekat -->
         <Style x:Key="IkonicaStil" TargetType="Path">
@@ -27,12 +27,12 @@
 
         <Menu Grid.Row="0">
             <MenuItem Header="_File">
-                <MenuItem Header="_New" Click="New_Click">
+                <MenuItem Header="_New" Click="New_Click" InputGestureText="Ctrl+N">
                     <MenuItem.Icon>
                         <Path Style="{StaticResource IkonicaStil}" Data="M 14,8 A 6,6 0 1 1 2,8 A 6,6 0 1 1 14,8 M 8,5 V 11 M 5,8 H 11"/>
                     </MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="_Save" Click="Save_Click">
+                <MenuItem Header="_Save" Click="Save_Click" InputGestureText="Ctrl+S">
                     <MenuItem.Icon>
                         <Path Style="{StaticResource IkonicaStil}" Data="M 8,2 V 10 M 5,7 L 8,10 L 11,7 M 2,10 V 14 H 14 V 10"/>
                     </MenuItem.Icon>
@@ -70,12 +70,12 @@
                 </MenuItem>
             </MenuItem>
             <MenuItem Header="_Edit">
-                <MenuItem Header="_Edit" Click="Edit_Click">
+                <MenuItem Header="_Edit" Click="Edit_Click" InputGestureText="Ctrl+E">
                     <MenuItem.Icon>
                         <Path Style="{StaticResource IkonicaStil}" Data="M 8,3 H 2 V 14 H 13 V 8 M 6,10 L 7,7 L 13,1 L 15,3 L 9,9 Z"/>
                     </MenuItem.Icon>
                 </MenuItem>
-                <MenuItem Header="_Delete" Click="Delete_Click">
+                <MenuItem Header="_Delete" Click="Delete_Click" InputGestureText="Ctrl+D">
                     <MenuItem.Icon>
                         <Path Style="{StaticResource IkonicaStil}" Data="M 2,5 L 13,2 M 3,7 H 13 L 11,15 H 5 Z M 8,9 V 13"/>
                     </MenuItem.Icon>
@@ -91,18 +91,18 @@
         </Menu>
 
         <ToolBar Grid.Row="1">
-            <Button Click="New_Click" ToolTip="Dodavanje novog entiteta na otvorenom tabu">
+            <Button Click="New_Click" ToolTip="Dodavanje novog entiteta na otvorenom tabu (Ctrl+N)">
                 <Path Style="{StaticResource IkonicaStil}" Data="M 14,8 A 6,6 0 1 1 2,8 A 6,6 0 1 1 14,8 M 8,5 V 11 M 5,8 H 11"/>
             </Button>
-            <Button Click="Edit_Click" ToolTip="Izmena oznacenog entiteta">
+            <Button Click="Edit_Click" ToolTip="Izmena oznacenog entiteta (Ctrl+E)">
                 <Path Style="{StaticResource IkonicaStil}" Data="M 8,3 H 2 V 14 H 13 V 8 M 6,10 L 7,7 L 13,1 L 15,3 L 9,9 Z"/>
             </Button>
-            <Button Click="Delete_Click" ToolTip="Brisanje oznacenog entiteta">
+            <Button Click="Delete_Click" ToolTip="Brisanje oznacenog entiteta (Ctrl+D)">
                 <Path Style="{StaticResource IkonicaStil}" Data="M 2,5 L 13,2 M 3,7 H 13 L 11,15 H 5 Z M 8,9 V 13"/>
             </Button>
             <Separator/>
             <TextBox x:Name="PretragaTextBox" Width="200" VerticalContentAlignment="Center" KeyDown="PretragaTextBox_KeyDown"
-                     ToolTip="Unesite tekst za pretragu otvorenog taba"/>
+                     ToolTip="Unesite tekst za pretragu otvorenog taba (Ctrl+F)"/>
             <Button Click="Search_Click" ToolTip="Pretraga tabele na otvorenom tabu">
                 <Path Style="{StaticResource IkonicaStil}" Data="M 14,6 A 4,4 0 1 1 6,6 A 4,4 0 1 1 14,6 M 7,9 L 2,14"/>
             </Button>
@@ -113,7 +113,8 @@
                 <DataGrid x:Name="PosetiociDataGrid"
                           ItemsSource="{Binding Posetioci, UpdateSourceTrigger=PropertyChanged}"
                           SelectedItem="{Binding SelectedPosetilac, UpdateSourceTrigger=PropertyChanged}"
-                          AutoGenerateColumns="False" SelectionMode="Single" IsReadOnly="True">
+                          AutoGenerateColumns="False" SelectionMode="Single" IsReadOnly="True"
+                          MouseDoubleClick="DataGrid_MouseDoubleClick">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Broj clanske karte" Binding="{Binding BrojClanskeKarte}" Width="*"/>
                         <DataGridTextColumn Header="Ime" Binding="{Binding Ime}" Width="*"/>
@@ -127,7 +128,8 @@
                 <DataGrid x:Name="AutoriDataGrid"
                           ItemsSource="{Binding Autori, UpdateSourceTrigger=PropertyChanged}"
                           SelectedItem="{Binding SelectedAutor, UpdateSourceTrigger=PropertyChanged}"
-                          AutoGenerateColumns="False" SelectionMode="Single" IsReadOnly="True">
+                          AutoGenerateColumns="False" SelectionMode="Single" IsReadOnly="True"
+                          MouseDoubleClick="DataGrid_MouseDoubleClick">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Ime" Binding="{Binding Ime}" Width="*"/>
                         <DataGridTextColumn Header="Prezime" Binding="{Binding Prezime}" Width="*"/>
@@ -141,7 +143,8 @@
                 <DataGrid x:Name="KnjigeDataGrid"
                           ItemsSource="{Binding Knjige, UpdateSourceTrigger=PropertyChanged}"
                           SelectedItem="{Binding SelectedKnjiga, UpdateSourceTrigger=PropertyChanged}"
-                          AutoGenerateColumns="False" SelectionMode="Single" IsReadOnly="True">
+                          AutoGenerateColumns="False" SelectionMode="Single" IsReadOnly="True"
+                          MouseDoubleClick="DataGrid_MouseDoubleClick">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="ISBN" Binding="{Binding ISBN}" Width="*"/>
                         <DataGridTextColumn Header="Naziv" Binding="{Binding Naziv}" Width="2*"/>

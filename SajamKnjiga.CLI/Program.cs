@@ -1,6 +1,7 @@
 using System;
 using System.Text;
 using SajamKnjiga.CLI.Views;
+using SajamKnjiga.Core.Controller;
 using SajamKnjiga.Core.DAO;
 using SajamKnjiga.Core.Utils;
 
@@ -23,7 +24,8 @@ namespace SajamKnjiga.CLI
 
             Povezivanje.Povezi(posetilacDao, autorDao, knjigaDao, izdavacDao, kupovinaDao);
             PosetilacConsoleView posetilacView = new PosetilacConsoleView(posetilacDao);
-            AutorConsoleView autorView = new AutorConsoleView(autorDao);
+            AutorController autorController = new AutorController(autorDao, knjigaDao, izdavacDao);
+            AutorConsoleView autorView = new AutorConsoleView(autorDao, autorController);
             KnjigaConsoleView knjigaView = new KnjigaConsoleView(knjigaDao, autorDao, izdavacDao);
             KupovinaConsoleView kupovinaView = new KupovinaConsoleView(kupovinaDao, posetilacDao, knjigaDao);
             IzdavacConsoleView izdavacView = new IzdavacConsoleView(izdavacDao, autorDao);

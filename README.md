@@ -11,6 +11,10 @@
 
 **Luka Tomašević** - solution i projekti (`.sln`, `.csproj`), konzolni unos i ispis (`SajamKnjiga.CLI/Views`), dodavanje, izmena i brisanje svih entiteta u konzoli, README
 
+## Podela posla - druga kontrolna tačka
+
+**Aleksandar Djurić** - Observer i kontroleri u `SajamKnjiga.Core`, autor, knjiga i adresa u grafičkom interfejsu, glavni prozor, `Toolbar` sa pretragom, prikaz, dodavanje, izmena i brisanje autora, prikaz i brisanje knjiga, prečice sa tastature
+
 ## Pokretanje
 
 Potreban je .NET 8 SDK.

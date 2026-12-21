@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -137,18 +138,37 @@ namespace SajamKnjiga.WPF
             }
         }
 
+        // posle dodavanja novi red je oznacen i vidljiv u tabeli
+        private void OznaciNoviRed(DataGrid tabela, object red)
+        {
+            // ako ga pretraga sakriva, pretraga se ponistava
+            if (!tabela.Items.Contains(red))
+            {
+                PretragaTextBox.Text = "";
+                Search_Click(this, new RoutedEventArgs());
+            }
+            tabela.SelectedItem = red;
+            tabela.ScrollIntoView(red);
+        }
+
         private void DodajPosetioca()
         {
             AddPosetilac addPosetilac = new AddPosetilac(_posetilacController);
             addPosetilac.Owner = this;
-            addPosetilac.ShowDialog();
+            if (addPosetilac.ShowDialog() == true)
+            {
+                OznaciNoviRed(PosetiociDataGrid, Posetioci.First(o => o.BrojClanskeKarte == addPosetilac.Posetilac.BrojClanskeKarte));
+            }
         }
 
         private void DodajAutora()
         {
             AddAutor addAutor = new AddAutor(_autorController);
             addAutor.Owner = this;
-            addAutor.ShowDialog();
+            if (addAutor.ShowDialog() == true)
+            {
+                OznaciNoviRed(AutoriDataGrid, Autori.First(o => o.BrojLicneKarte == addAutor.Autor.BrojLicneKarte));
+            }
         }
 
         private void Edit_Click(object sender, RoutedEventArgs e)
@@ -180,7 +200,10 @@ namespace SajamKnjiga.WPF
 
             AddKnjiga addKnjiga = new AddKnjiga(_knjigaController, _autorController, _izdavacController);
             addKnjiga.Owner = this;
-            addKnjiga.ShowDialog();
+            if (addKnjiga.ShowDialog() == true)
+            {
+                OznaciNoviRed(KnjigeDataGrid, Knjige.First(o => o.ISBN == addKnjiga.Knjiga.ISBN));
+            }
         }
 
         private void IzmeniPosetioca()
@@ -352,11 +375,59 @@ namespace SajamKnjiga.WPF
             return SadrziTekst(prezime, reci[0]) && (reci.Length == 1 || SadrziTekst(ime, reci[1]));
         }
 
-        // Enter u polju za pretragu radi isto sto i dugme za pretragu
+        // precice sa tastature za najcesce akcije
+        private void Window_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (Keyboard.Modifiers != ModifierKeys.Control)
+            {
+                return;
+            }
+
+            switch (e.Key)
+            {
+                case Key.N:
+                    New_Click(sender, e);
+                    break;
+                case Key.E:
+                    Edit_Click(sender, e);
+                    break;
+                case Key.D:
+                    Delete_Click(sender, e);
+                    break;
+                case Key.S:
+                    Save_Click(sender, e);
+                    break;
+                case Key.F:
+                    PretragaTextBox.Focus();
+                    PretragaTextBox.SelectAll();
+                    break;
+                default:
+                    return;
+            }
+            e.Handled = true;
+        }
+
+        // dupli klik na red tabele otvara dijalog za izmenu tog reda
+        private void DataGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            // dupli klik na zaglavlje kolone ne otvara izmenu
+            if (ItemsControl.ContainerFromElement((DataGrid)sender, (DependencyObject)e.OriginalSource) is DataGridRow)
+            {
+                Edit_Click(sender, e);
+            }
+        }
+
+        // Enter u polju za pretragu radi isto sto i dugme za pretragu, a Escape ponistava pretragu
         private void PretragaTextBox_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Enter)
             {
+                Search_Click(sender, e);
+            }
+            else if (e.Key == Key.Escape)
+            {
+                // Escape brise tekst pretrage i vraca sve redove u tabelu
+                PretragaTextBox.Text = "";
                 Search_Click(sender, e);
             }
         }
