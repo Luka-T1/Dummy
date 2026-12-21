@@ -32,4 +32,4 @@ Grafički interfejs (WPF, samo Windows):
 dotnet run --project SajamKnjiga.WPF
 ```
 
-Podaci se cuvaju u folderu `Data` u korenu repozitorijuma, jedan `.txt` fajl po entitetu (vrednosti su odvojene sa `|`). Ako fajl ne postoji, napravi se prazan pri prvom pokretanju.
+Podaci se cuvaju u folderu `Data` u korenu repozitorijuma, jedan `.csv` fajl po entitetu (vrednosti su odvojene sa `|`). Ako fajl ne postoji, napravi se prazan pri prvom pokretanju.
