@@ -215,6 +215,9 @@ namespace SajamKnjiga.WPF.DTO
         {
             get
             {
+                // znak | razdvaja vrednosti u fajlu, pa ne sme da se nadje u unosu
+                if (GetType().GetProperty(columnName).GetValue(this) is string tekst && tekst.Contains('|'))
+                    return "Znak | nije dozvoljen";
                 if (columnName == "BrojLicneKarte" && string.IsNullOrWhiteSpace(BrojLicneKarte))
                     return "Broj licne karte je obavezan";
                 if (columnName == "Ime" && string.IsNullOrWhiteSpace(Ime))

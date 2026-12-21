@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -39,6 +41,9 @@ namespace SajamKnjiga.WPF
         private readonly KnjigaController _knjigaController;
         private readonly IzdavacController _izdavacController;
 
+        // poslednja pretraga za svaki tab
+        private readonly Dictionary<int, string> _pretrage = new Dictionary<int, string>();
+
         // tajmer osvezava datum i vreme u status baru svake sekunde
         private readonly DispatcherTimer _tajmer;
 
@@ -60,7 +65,7 @@ namespace SajamKnjiga.WPF
 
             _posetilacController = new PosetilacController(_posetilacDao, _kupovinaDao);
             _autorController = new AutorController(_autorDao, _knjigaDao, _izdavacDao);
-            _knjigaController = new KnjigaController(_knjigaDao);
+            _knjigaController = new KnjigaController(_knjigaDao, _posetilacDao, _kupovinaDao);
             _izdavacController = new IzdavacController(_izdavacDao);
             _posetilacController.Subscribe(this);
             _autorController.Subscribe(this);
@@ -196,6 +201,9 @@ namespace SajamKnjiga.WPF
                 case 1:
                     ObrisiAutora();
                     break;
+                case 2:
+                    ObrisiKnjigu();
+                    break;
                 default:
                     break;
             }
@@ -239,25 +247,75 @@ namespace SajamKnjiga.WPF
         }
 
         // pretraga ne menja podatke, samo filtrira prikaz tabele na otvorenom tabu
+        // reci u upitu su razdvojene zarezima:
+        // posetioci - "prezime", "prezime, ime" ili "broj karte, ime, prezime"
+        // autori - "prezime" ili "prezime, ime", knjige - deo naziva ili ISBN-a
         private void Search_Click(object sender, RoutedEventArgs e)
         {
             string tekst = PretragaTextBox.Text.Trim();
+            string[] reci = tekst.Split(',', StringSplitOptions.TrimEntries);
 
             switch (MainTabControl.SelectedIndex)
             {
                 case 0:
-                    PostaviFilter(Posetioci, o => tekst == "" || SadrziTekst(((PosetilacDTO)o).BrojClanskeKarte, tekst)
-                        || SadrziTekst(((PosetilacDTO)o).Ime, tekst) || SadrziTekst(((PosetilacDTO)o).Prezime, tekst));
+                    if (tekst != "" && !IspravanUpit(reci, 3))
+                    {
+                        return;
+                    }
+                    PostaviFilter(Posetioci, o => tekst == "" || OdgovaraPosetilac((PosetilacDTO)o, reci));
                     break;
                 case 1:
-                    PostaviFilter(Autori, o => tekst == "" || SadrziTekst(((AutorDTO)o).Ime, tekst)
-                        || SadrziTekst(((AutorDTO)o).Prezime, tekst));
+                    if (tekst != "" && !IspravanUpit(reci, 2))
+                    {
+                        return;
+                    }
+                    PostaviFilter(Autori, o => tekst == "" || OdgovaraImenu(((AutorDTO)o).Prezime, ((AutorDTO)o).Ime, reci));
                     break;
                 case 2:
                     PostaviFilter(Knjige, o => tekst == "" || SadrziTekst(((KnjigaDTO)o).ISBN, tekst)
                         || SadrziTekst(((KnjigaDTO)o).Naziv, tekst));
                     break;
             }
+            _pretrage[MainTabControl.SelectedIndex] = tekst;
+        }
+
+        // svaki tab pamti svoju pretragu, pa se pri promeni taba prikazuje njen tekst
+        private void MainTabControl_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            // isti dogadjaj stize i kada se oznaci red u tabeli
+            if (e.Source != MainTabControl)
+            {
+                return;
+            }
+
+            _pretrage.TryGetValue(MainTabControl.SelectedIndex, out string tekst);
+            PretragaTextBox.Text = tekst ?? "";
+        }
+
+        private bool IspravanUpit(string[] reci, int najviseReci)
+        {
+            if (reci.Length > najviseReci || Array.Exists(reci, rec => rec == ""))
+            {
+                MessageBox.Show(this, $"Unesite najvise {najviseReci} reci razdvojene zarezima.", "Pretraga");
+                return false;
+            }
+            return true;
+        }
+
+        private bool OdgovaraPosetilac(PosetilacDTO posetilac, string[] reci)
+        {
+            if (reci.Length == 3)
+            {
+                return SadrziTekst(posetilac.BrojClanskeKarte, reci[0])
+                    && SadrziTekst(posetilac.Ime, reci[1]) && SadrziTekst(posetilac.Prezime, reci[2]);
+            }
+            return OdgovaraImenu(posetilac.Prezime, posetilac.Ime, reci);
+        }
+
+        // prva rec se trazi u prezimenu, a druga (ako je uneta) u imenu
+        private bool OdgovaraImenu(string prezime, string ime, string[] reci)
+        {
+            return SadrziTekst(prezime, reci[0]) && (reci.Length == 1 || SadrziTekst(ime, reci[1]));
         }
 
         // Enter u polju za pretragu radi isto sto i dugme za pretragu
@@ -279,6 +337,23 @@ namespace SajamKnjiga.WPF
         private bool SadrziTekst(string vrednost, string tekst)
         {
             return vrednost != null && vrednost.Contains(tekst, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private void ObrisiKnjigu()
+        {
+            if (SelectedKnjiga == null)
+            {
+                MessageBox.Show(this, "Oznacite knjigu u tabeli.", "Brisanje knjige");
+                return;
+            }
+
+            MessageBoxResult odgovor = MessageBox.Show(this,
+                $"Da li ste sigurni da zelite da obrisete knjigu {SelectedKnjiga.Naziv}?",
+                "Brisanje knjige", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (odgovor == MessageBoxResult.Yes)
+            {
+                _knjigaController.Delete(SelectedKnjiga.ISBN);
+            }
         }
 
         private void Save_Click(object sender, RoutedEventArgs e)
