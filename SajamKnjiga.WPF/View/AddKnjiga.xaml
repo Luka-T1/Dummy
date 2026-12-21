@@ -21,6 +21,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <Label Grid.Row="0" Grid.Column="0" Content="ISBN"/>
         <TextBox Grid.Row="0" Grid.Column="1" Margin="0,2,0,16"
@@ -51,7 +52,18 @@
                   ItemsSource="{Binding Izdavaci}" DisplayMemberPath="Naziv" SelectedValuePath="Sifra"
                   SelectedValue="{Binding Path=Knjiga.SifraIzdavaca, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
                   Validation.ErrorTemplate="{StaticResource ValidationTemplate}"/>
-        <StackPanel Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
+        <Label Grid.Row="7" Grid.Column="0" Content="Autori"/>
+        <ListBox x:Name="AutoriListBox" Grid.Row="7" Grid.Column="1" Margin="0,2,0,16" Height="110"
+                 ItemsSource="{Binding Autori}" SelectionMode="Multiple">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock>
+                        <Run Text="{Binding Ime}"/> <Run Text="{Binding Prezime}"/> (<Run Text="{Binding BrojLicneKarte}"/>)
+                    </TextBlock>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+        <StackPanel Grid.Row="8" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
             <Button Content="Potvrdi" MinWidth="80" Margin="0,0,8,0" IsDefault="True" Click="Potvrdi_Click"
                     IsEnabled="{Binding Knjiga.IsValid}"/>
             <Button Content="Odustani" MinWidth="80" IsCancel="True"/>

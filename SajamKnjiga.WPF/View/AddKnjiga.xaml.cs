@@ -15,10 +15,11 @@ namespace SajamKnjiga.WPF.View
     {
         public KnjigaDTO Knjiga { get; set; }
         public ObservableCollection<IzdavacDTO> Izdavaci { get; set; }
+        public ObservableCollection<AutorDTO> Autori { get; set; }
 
         private readonly KnjigaController _knjigaController;
 
-        public AddKnjiga(KnjigaController knjigaController, IzdavacController izdavacController)
+        public AddKnjiga(KnjigaController knjigaController, AutorController autorController, IzdavacController izdavacController)
         {
             InitializeComponent();
             DataContext = this;
@@ -30,6 +31,12 @@ namespace SajamKnjiga.WPF.View
             {
                 Izdavaci.Add(new IzdavacDTO(izdavac));
             }
+
+            Autori = new ObservableCollection<AutorDTO>();
+            foreach (Autor autor in autorController.GetAllAutori())
+            {
+                Autori.Add(new AutorDTO(autor));
+            }
         }
 
         private void Potvrdi_Click(object sender, RoutedEventArgs e)
@@ -38,6 +45,19 @@ namespace SajamKnjiga.WPF.View
             {
                 MessageBox.Show(this, "Knjiga ne moze biti dodata. Nisu sva polja ispravno popunjena.", "Dodavanje knjige");
                 return;
+            }
+
+            // knjiga mora imati bar jednog autora
+            if (AutoriListBox.SelectedItems.Count == 0)
+            {
+                MessageBox.Show(this, "Izaberite bar jednog autora knjige.", "Dodavanje knjige");
+                return;
+            }
+
+            Knjiga.LicneKarteAutora.Clear();
+            foreach (AutorDTO autor in AutoriListBox.SelectedItems)
+            {
+                Knjiga.LicneKarteAutora.Add(autor.BrojLicneKarte);
             }
 
             if (_knjigaController.Add(Knjiga.ToKnjiga()) == null)
