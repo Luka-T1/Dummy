@@ -5,7 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:SajamKnjiga.WPF"
         mc:Ignorable="d"
-        Title="Sajam knjiga" WindowStartupLocation="CenterScreen">
+        Title="Sajam knjiga" WindowStartupLocation="CenterScreen" KeyDown="Window_KeyDown">
     <Window.Resources>
         <!-- ikonice su nacrtane kao Path, da ne bi morale da se dodaju slike u projekat -->
         <Style x:Key="IkonicaStil" TargetType="Path">

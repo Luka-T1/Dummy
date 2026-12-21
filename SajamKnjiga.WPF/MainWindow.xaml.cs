@@ -352,6 +352,38 @@ namespace SajamKnjiga.WPF
             return SadrziTekst(prezime, reci[0]) && (reci.Length == 1 || SadrziTekst(ime, reci[1]));
         }
 
+        // precice sa tastature za najcesce akcije
+        private void Window_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (Keyboard.Modifiers != ModifierKeys.Control)
+            {
+                return;
+            }
+
+            switch (e.Key)
+            {
+                case Key.N:
+                    New_Click(sender, e);
+                    break;
+                case Key.E:
+                    Edit_Click(sender, e);
+                    break;
+                case Key.D:
+                    Delete_Click(sender, e);
+                    break;
+                case Key.S:
+                    Save_Click(sender, e);
+                    break;
+                case Key.F:
+                    PretragaTextBox.Focus();
+                    PretragaTextBox.SelectAll();
+                    break;
+                default:
+                    return;
+            }
+            e.Handled = true;
+        }
+
         // dupli klik na red tabele otvara dijalog za izmenu tog reda
         private void DataGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
         {
