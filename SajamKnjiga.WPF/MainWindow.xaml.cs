@@ -161,6 +161,9 @@ namespace SajamKnjiga.WPF
                 case 1:
                     IzmeniAutora();
                     break;
+                case 2:
+                    IzmeniKnjigu();
+                    break;
                 default:
                     break;
             }
@@ -206,6 +209,20 @@ namespace SajamKnjiga.WPF
             EditAutor editAutor = new EditAutor(_autorController, autor);
             editAutor.Owner = this;
             editAutor.ShowDialog();
+        }
+
+        private void IzmeniKnjigu()
+        {
+            if (SelectedKnjiga == null)
+            {
+                MessageBox.Show(this, "Oznacite knjigu u tabeli.", "Izmena knjige");
+                return;
+            }
+
+            Knjiga knjiga = _knjigaController.GetKnjiga(SelectedKnjiga.ISBN);
+            EditKnjiga editKnjiga = new EditKnjiga(_knjigaController, _autorController, _izdavacController, knjiga);
+            editKnjiga.Owner = this;
+            editKnjiga.ShowDialog();
         }
 
         private void Delete_Click(object sender, RoutedEventArgs e)
