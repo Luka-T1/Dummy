@@ -85,6 +85,12 @@ namespace SajamKnjiga.WPF
             OsveziDatumIVreme();
         }
 
+        // tajmer se zaustavlja kada se glavni prozor zatvori
+        private void Window_Closed(object sender, EventArgs e)
+        {
+            _tajmer.Stop();
+        }
+
         private void Tajmer_Tick(object sender, EventArgs e)
         {
             OsveziDatumIVreme();
