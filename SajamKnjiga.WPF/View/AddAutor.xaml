@@ -6,7 +6,8 @@
         xmlns:local="clr-namespace:SajamKnjiga.WPF.View"
         mc:Ignorable="d"
         Title="Dodavanje autora" Width="450" SizeToContent="Height"
-        ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+        ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FocusManager.FocusedElement="{Binding ElementName=ImeTextBox}">
     <Grid Margin="15">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="130"/>
@@ -27,7 +28,7 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <Label Grid.Row="0" Grid.Column="0" Content="Ime"/>
-        <TextBox Grid.Row="0" Grid.Column="1" Margin="0,2,0,16"
+        <TextBox x:Name="ImeTextBox" Grid.Row="0" Grid.Column="1" Margin="0,2,0,16"
                  Text="{Binding Path=Autor.Ime, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
                  Validation.ErrorTemplate="{StaticResource ValidationTemplate}"/>
         <Label Grid.Row="1" Grid.Column="0" Content="Prezime"/>
