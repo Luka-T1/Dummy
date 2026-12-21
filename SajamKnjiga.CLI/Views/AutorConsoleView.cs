@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SajamKnjiga.Core.Controller;
 using SajamKnjiga.Core.DAO;
 using SajamKnjiga.Core.Models;
 
@@ -9,10 +10,12 @@ namespace SajamKnjiga.CLI.Views
     public class AutorConsoleView
     {
          private readonly AutorDAO _autorDao;
+        private readonly AutorController _autorController;
 
-        public AutorConsoleView(AutorDAO autorDao)
+        public AutorConsoleView(AutorDAO autorDao, AutorController autorController)
         {
             _autorDao = autorDao;
+            _autorController = autorController;
         }
 
         public void RunMenu()
@@ -97,7 +100,8 @@ namespace SajamKnjiga.CLI.Views
         private void ObrisiAutora()
         {
             string brojLk = ConsoleViewUtils.SafeInputText("Broj licne karte autora za brisanje: ");
-            Autor obrisan = _autorDao.RemoveAutor(brojLk);
+            // brisanje ide preko kontrolera, da bi se autor uklonio i iz knjiga i izdavaca
+            Autor obrisan = _autorController.Delete(brojLk);
             if (obrisan == null)
             {
                 Console.WriteLine("Ne postoji autor sa tim brojem licne karte.");
