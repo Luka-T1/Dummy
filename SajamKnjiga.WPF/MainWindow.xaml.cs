@@ -394,11 +394,17 @@ namespace SajamKnjiga.WPF
             }
         }
 
-        // Enter u polju za pretragu radi isto sto i dugme za pretragu
+        // Enter u polju za pretragu radi isto sto i dugme za pretragu, a Escape ponistava pretragu
         private void PretragaTextBox_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Enter)
             {
+                Search_Click(sender, e);
+            }
+            else if (e.Key == Key.Escape)
+            {
+                // Escape brise tekst pretrage i vraca sve redove u tabelu
+                PretragaTextBox.Text = "";
                 Search_Click(sender, e);
             }
         }
