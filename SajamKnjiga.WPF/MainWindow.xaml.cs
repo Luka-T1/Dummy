@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -137,18 +138,37 @@ namespace SajamKnjiga.WPF
             }
         }
 
+        // posle dodavanja novi red je oznacen i vidljiv u tabeli
+        private void OznaciNoviRed(DataGrid tabela, object red)
+        {
+            // ako ga pretraga sakriva, pretraga se ponistava
+            if (!tabela.Items.Contains(red))
+            {
+                PretragaTextBox.Text = "";
+                Search_Click(this, new RoutedEventArgs());
+            }
+            tabela.SelectedItem = red;
+            tabela.ScrollIntoView(red);
+        }
+
         private void DodajPosetioca()
         {
             AddPosetilac addPosetilac = new AddPosetilac(_posetilacController);
             addPosetilac.Owner = this;
-            addPosetilac.ShowDialog();
+            if (addPosetilac.ShowDialog() == true)
+            {
+                OznaciNoviRed(PosetiociDataGrid, Posetioci.First(o => o.BrojClanskeKarte == addPosetilac.Posetilac.BrojClanskeKarte));
+            }
         }
 
         private void DodajAutora()
         {
             AddAutor addAutor = new AddAutor(_autorController);
             addAutor.Owner = this;
-            addAutor.ShowDialog();
+            if (addAutor.ShowDialog() == true)
+            {
+                OznaciNoviRed(AutoriDataGrid, Autori.First(o => o.BrojLicneKarte == addAutor.Autor.BrojLicneKarte));
+            }
         }
 
         private void Edit_Click(object sender, RoutedEventArgs e)
@@ -180,7 +200,10 @@ namespace SajamKnjiga.WPF
 
             AddKnjiga addKnjiga = new AddKnjiga(_knjigaController, _autorController, _izdavacController);
             addKnjiga.Owner = this;
-            addKnjiga.ShowDialog();
+            if (addKnjiga.ShowDialog() == true)
+            {
+                OznaciNoviRed(KnjigeDataGrid, Knjige.First(o => o.ISBN == addKnjiga.Knjiga.ISBN));
+            }
         }
 
         private void IzmeniPosetioca()
