@@ -12,12 +12,16 @@ namespace SajamKnjiga.Core.Controller
         private readonly KnjigaDAO _knjige;
         private readonly PosetilacDAO _posetioci;
         private readonly KupovinaDAO _kupovine;
+        private readonly AutorDAO _autori;
+        private readonly IzdavacDAO _izdavaci;
 
-        public KnjigaController(KnjigaDAO knjige, PosetilacDAO posetioci, KupovinaDAO kupovine)
+        public KnjigaController(KnjigaDAO knjige, PosetilacDAO posetioci, KupovinaDAO kupovine, AutorDAO autori, IzdavacDAO izdavaci)
         {
             _knjige = knjige;
             _posetioci = posetioci;
             _kupovine = kupovine;
+            _autori = autori;
+            _izdavaci = izdavaci;
         }
 
         public List<Knjiga> GetAllKnjige()
@@ -28,6 +32,54 @@ namespace SajamKnjiga.Core.Controller
         public Knjiga GetKnjiga(string isbn)
         {
             return _knjige.GetKnjigaByISBN(isbn);
+        }
+
+        public Knjiga Add(Knjiga knjiga)
+        {
+            PoveziSaPostojecim(knjiga);
+            if (_knjige.AddKnjiga(knjiga) == null)
+            {
+                return null;
+            }
+
+            // nova knjiga se dodaje i u liste njenih autora i izdavaca
+            foreach (Autor autor in knjiga.Autori)
+            {
+                autor.Knjige.Add(knjiga);
+            }
+            if (knjiga.Izdavac != null)
+            {
+                knjiga.Izdavac.Knjige.Add(knjiga);
+                foreach (Autor autor in knjiga.Autori)
+                {
+                    if (!knjiga.Izdavac.Autori.Contains(autor))
+                    {
+                        knjiga.Izdavac.Autori.Add(autor);
+                    }
+                }
+            }
+            return knjiga;
+        }
+
+        // knjiga iz dijaloga ima samo sifru izdavaca i licne karte autora, ovde nadjemo prave objekte
+        // isto kao PoveziSaPostojecim u KnjigaConsoleView
+        private void PoveziSaPostojecim(Knjiga knjiga)
+        {
+            if (knjiga.Izdavac != null)
+            {
+                knjiga.Izdavac = _izdavaci.GetIzdavacBySifra(knjiga.Izdavac.Sifra);
+            }
+
+            List<Autor> autori = new List<Autor>();
+            foreach (Autor a in knjiga.Autori)
+            {
+                Autor autor = _autori.GetAutorByBrojLicneKarte(a.BrojLicneKarte);
+                if (autor != null)
+                {
+                    autori.Add(autor);
+                }
+            }
+            knjiga.Autori = autori;
         }
 
         public Knjiga Delete(string isbn)
