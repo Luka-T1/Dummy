@@ -129,6 +129,9 @@ namespace SajamKnjiga.WPF
                 case 1:
                     DodajAutora();
                     break;
+                case 2:
+                    DodajKnjigu();
+                    break;
                 default:
                     break;
             }
@@ -161,6 +164,20 @@ namespace SajamKnjiga.WPF
                 default:
                     break;
             }
+        }
+
+        private void DodajKnjigu()
+        {
+            // knjiga mora imati izdavaca i bar jednog autora
+            if (_autorController.GetAllAutori().Count == 0 || _izdavacController.GetAllIzdavaci().Count == 0)
+            {
+                MessageBox.Show(this, "Za dodavanje knjige potrebni su bar jedan autor i jedan izdavac.", "Dodavanje knjige");
+                return;
+            }
+
+            AddKnjiga addKnjiga = new AddKnjiga(_knjigaController, _autorController, _izdavacController);
+            addKnjiga.Owner = this;
+            addKnjiga.ShowDialog();
         }
 
         private void IzmeniPosetioca()
