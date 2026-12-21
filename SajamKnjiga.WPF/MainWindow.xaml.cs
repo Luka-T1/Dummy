@@ -65,7 +65,7 @@ namespace SajamKnjiga.WPF
 
             _posetilacController = new PosetilacController(_posetilacDao, _kupovinaDao);
             _autorController = new AutorController(_autorDao, _knjigaDao, _izdavacDao);
-            _knjigaController = new KnjigaController(_knjigaDao, _posetilacDao, _kupovinaDao);
+            _knjigaController = new KnjigaController(_knjigaDao, _posetilacDao, _kupovinaDao, _autorDao, _izdavacDao);
             _izdavacController = new IzdavacController(_izdavacDao);
             _posetilacController.Subscribe(this);
             _autorController.Subscribe(this);
@@ -129,6 +129,9 @@ namespace SajamKnjiga.WPF
                 case 1:
                     DodajAutora();
                     break;
+                case 2:
+                    DodajKnjigu();
+                    break;
                 default:
                     break;
             }
@@ -158,9 +161,26 @@ namespace SajamKnjiga.WPF
                 case 1:
                     IzmeniAutora();
                     break;
+                case 2:
+                    IzmeniKnjigu();
+                    break;
                 default:
                     break;
             }
+        }
+
+        private void DodajKnjigu()
+        {
+            // knjiga mora imati izdavaca i bar jednog autora
+            if (_autorController.GetAllAutori().Count == 0 || _izdavacController.GetAllIzdavaci().Count == 0)
+            {
+                MessageBox.Show(this, "Za dodavanje knjige potrebni su bar jedan autor i jedan izdavac.", "Dodavanje knjige");
+                return;
+            }
+
+            AddKnjiga addKnjiga = new AddKnjiga(_knjigaController, _autorController, _izdavacController);
+            addKnjiga.Owner = this;
+            addKnjiga.ShowDialog();
         }
 
         private void IzmeniPosetioca()
@@ -189,6 +209,20 @@ namespace SajamKnjiga.WPF
             EditAutor editAutor = new EditAutor(_autorController, autor);
             editAutor.Owner = this;
             editAutor.ShowDialog();
+        }
+
+        private void IzmeniKnjigu()
+        {
+            if (SelectedKnjiga == null)
+            {
+                MessageBox.Show(this, "Oznacite knjigu u tabeli.", "Izmena knjige");
+                return;
+            }
+
+            Knjiga knjiga = _knjigaController.GetKnjiga(SelectedKnjiga.ISBN);
+            EditKnjiga editKnjiga = new EditKnjiga(_knjigaController, _autorController, _izdavacController, knjiga);
+            editKnjiga.Owner = this;
+            editKnjiga.ShowDialog();
         }
 
         private void Delete_Click(object sender, RoutedEventArgs e)
