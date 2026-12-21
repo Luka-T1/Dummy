@@ -15,6 +15,8 @@
 
 **Aleksandar Djurić** - Observer i kontroleri u `SajamKnjiga.Core`, autor, knjiga i adresa u grafičkom interfejsu, glavni prozor, `Toolbar` sa pretragom, prikaz, dodavanje, izmena i brisanje autora, prikaz i brisanje knjiga, prečice sa tastature
 
+**Luka Tomašević** - posetilac, kupovina i izdavač u grafičkom interfejsu, meni (`Menu`), statusna traka, prikaz, dodavanje, izmena i brisanje posetilaca, dodavanje i izmena knjiga
+
 ## Pokretanje
 
 Potreban je .NET 8 SDK.
@@ -22,6 +24,12 @@ Potreban je .NET 8 SDK.
 ```
 dotnet build SajamKnjiga.sln
 dotnet run --project SajamKnjiga.CLI
+```
+
+Grafički interfejs (WPF, samo Windows):
+
+```
+dotnet run --project SajamKnjiga.WPF
 ```
 
 Podaci se cuvaju u folderu `Data` u korenu repozitorijuma, jedan `.txt` fajl po entitetu (vrednosti su odvojene sa `|`). Ako fajl ne postoji, napravi se prazan pri prvom pokretanju.
